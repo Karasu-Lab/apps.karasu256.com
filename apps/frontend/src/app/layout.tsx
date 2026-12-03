@@ -2,6 +2,7 @@ import { InternalError, UnauthorizedError } from 'contract';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { I18nProvider } from 'next-i18next/client';
+import { OrganizationJsonLd } from 'next-seo';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
 import { Toaster } from '@/components/ui/sonner';
@@ -13,25 +14,32 @@ import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT('common');
-  const incoming = await headers();
   return {
-    metadataBase: new URL(`${incoming.get('x-forwarded-proto') ?? 'https'}://${incoming.get('host')}`),
+    metadataBase: await siteUrl(),
     title: t('title'),
     description: t('description'),
-    openGraph: { siteName: t('title'), type: 'website' },
+    icons: { icon: '/icon.png', apple: '/icon.png' },
+    openGraph: { siteName: t('title'), type: 'website', images: [{ url: '/icon.png', width: 256, height: 256 }] },
     twitter: { card: 'summary' },
   };
+}
+
+async function siteUrl() {
+  const incoming = await headers();
+  return new URL(`${incoming.get('x-forwarded-proto') ?? 'https'}://${incoming.get('host')}`);
 }
 
 export const viewport: Viewport = { themeColor: '#5C5CAE' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { i18n, lng } = await getT('common');
+  const { i18n, lng, t } = await getT('common');
   const { profile, failure } = await loadSession();
+  const url = await siteUrl();
 
   return (
     <html lang={lng}>
       <body>
+        <OrganizationJsonLd name={t('title')} url={url.origin} logo={new URL('/icon.png', url).href} />
         <I18nProvider language={lng} resources={getResources(i18n)}>
           <ErrorDialogProvider>
             {profile || failure instanceof UnauthorizedError ? (
