@@ -6,10 +6,11 @@ import { useApp, useApps } from '@/providers/resources';
 import { deleteApp, setVisibility } from '@/server/actions';
 
 export function useAppListActions() {
-  const { data, busy, mutate } = useApps();
+  const { data, failed, busy, mutate } = useApps();
 
   return {
     data,
+    failed,
     busy,
     setPublished: (id: string, published: boolean) => mutate(async () => readReply(await setVisibility(id, published), z.unknown())),
     remove: (id: string) => mutate(async () => readReply(await deleteApp(id), z.unknown())),

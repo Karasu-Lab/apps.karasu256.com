@@ -15,6 +15,7 @@ export function createResource<T extends z.ZodType>(schema: T) {
     const showFatal = useFatalError();
     const [data, setData] = useState<z.output<T>>();
     const loaded = useRef(false);
+    const [failed, setFailed] = useState(false);
     const [pending, startTransition] = useTransition();
 
     const handle = useCallback(
@@ -31,8 +32,10 @@ export function createResource<T extends z.ZodType>(schema: T) {
       try {
         const next = readReply(await load(), schema);
         loaded.current = true;
+        setFailed(false);
         setData(() => next);
       } catch (error) {
+        setFailed(!loaded.current);
         handle(error, loaded.current ? report : showFatal);
       }
     }, [handle, load, report, showFatal]);
@@ -59,7 +62,7 @@ export function createResource<T extends z.ZodType>(schema: T) {
       [handle, refresh, report]
     );
 
-    return { data, busy: data === undefined || pending, mutate };
+    return { data, failed, busy: data === undefined || pending, mutate };
   }
 
   const Context = createContext<ReturnType<typeof useController> | null>(null);
