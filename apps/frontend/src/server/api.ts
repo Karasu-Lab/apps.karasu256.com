@@ -1,11 +1,10 @@
+import { AppError, ErrorCode, errorBodySchema } from 'contract';
 import { headers } from 'next/headers';
 import { apiBinding, parseEnv } from '@/config/env';
-import { failureOf, type Reply, thrownReply } from '@/lib/reply';
+import type { Reply } from '@/lib/reply';
 
 export async function callApi(path: string, { method = 'GET', body }: { method?: string; body?: unknown } = {}): Promise<Reply> {
-  const request = `${method} ${path}`;
   const incoming = await headers();
-  const rayId = incoming.get('cf-ray') ?? undefined;
   try {
     const forwarded = new Headers(body === undefined ? {} : { 'content-type': 'application/json' });
     for (const name of ['cookie', 'origin', 'cf-ray']) {
@@ -19,16 +18,13 @@ export async function callApi(path: string, { method = 'GET', body }: { method?:
         body: body === undefined ? undefined : JSON.stringify(body),
       })
     );
-    const text = await response.text();
-    const json = response.headers.get('content-type')?.includes('application/json');
-    const reply = { request, status: response.status, body: json ? JSON.parse(text) : text };
-    if (response.status >= 500) {
-      console.error({ request, status: response.status, response: text });
-      return { ...reply, body: { error: 'internal_error', requestId: failureOf(reply).requestId ?? rayId } };
-    }
-    if (!response.ok) console.warn({ request, status: response.status, response: text });
-    return reply;
+    const json = await response.json();
+    if (!response.ok) throw new AppError(errorBodySchema.safeParse(json).data?.error ?? ErrorCode.INTERNAL, { cause: json });
+    return { status: response.status, body: json };
   } catch (error) {
-    return thrownReply(request, error, 'internal_error', rayId);
+    const failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
+    if (failure.status >= 500) console.error({ method, path }, failure);
+    else console.warn({ method, path }, failure);
+    return { status: failure.status, body: { error: failure.code } };
   }
 }

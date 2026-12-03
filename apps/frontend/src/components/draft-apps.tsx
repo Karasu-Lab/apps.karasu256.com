@@ -5,12 +5,11 @@ import { AppList } from '@/components/app-list';
 import { ConfirmDelete } from '@/components/confirm-delete';
 import { LinkButton } from '@/components/link-button';
 import { Button } from '@/components/ui/button';
-import { useApps } from '@/providers/resources';
-import { deleteApp, setVisibility } from '@/server/actions';
+import { useAppListActions } from '@/hooks/use-apps';
 
 export function DraftApps() {
   const { t } = useT('common');
-  const { data, busy, mutate } = useApps();
+  const { data, busy, setPublished, remove } = useAppListActions();
   return (
     <AppList
       apps={data?.filter((app) => app.statuses.includes('DRAFT'))}
@@ -19,10 +18,10 @@ export function DraftApps() {
         <>
           <LinkButton href={app && `/drafts/${app.id}/edit`}>{t('actions.edit')}</LinkButton>
           <LinkButton href={app && `/drafts/${app.id}/preview`}>{t('actions.preview')}</LinkButton>
-          <Button size="sm" disabled={busy} onClick={() => app && void mutate(() => setVisibility(app.id, true))}>
+          <Button size="sm" disabled={busy} onClick={() => app && void setPublished(app.id, true)}>
             {t('actions.publish')}
           </Button>
-          <ConfirmDelete disabled={busy} onConfirm={() => app && void mutate(() => deleteApp(app.id))} />
+          <ConfirmDelete disabled={busy} onConfirm={() => app && void remove(app.id)} />
         </>
       )}
     />

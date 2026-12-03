@@ -65,22 +65,19 @@
   "errors": {
     "title": "Something went wrong",
     "generic": "The operation could not be completed. Try again in a moment.",
-    "retry": "Try again",
-    "reference": "Reference ID",
     "codes": {
-      "internal_error": "A problem occurred on the server. Try again in a moment.",
-      "request_failed": "Could not connect. Check your network and try again.",
-      "upload_failed": "The file could not be uploaded.",
-      "upload_mismatch": "The uploaded file does not match. Upload it again.",
-      "forbidden": "You are not allowed to do this.",
-      "invalid_origin": "You are not allowed to do this.",
-      "not_found": "The item was not found. It may have been deleted.",
-      "invalid_request": "Check the values you entered.",
-      "no_data": "This app has no uploaded file.",
-      "no_pending_icon": "Select the icon again.",
-      "version_exists": "This version already exists.",
-      "release_deleted": "This release has been deleted.",
-      "index_busy": "The repository is being updated. Try again in a moment."
+      "1f401": "A problem occurred on the server. Try again in a moment.",
+      "1f701": "Could not connect. Check your network and try again.",
+      "1f601": "The file could not be uploaded.",
+      "1a602": "The uploaded file does not match. Upload it again.",
+      "19301": "You are not allowed to do this.",
+      "19401": "The item was not found. It may have been deleted.",
+      "1a601": "Check the values you entered.",
+      "19905": "This app has no uploaded file.",
+      "19906": "Select the icon again.",
+      "19903": "This version already exists.",
+      "19904": "This release has been deleted.",
+      "19907": "The repository is being updated. Try again in a moment."
     }
   },
   "saved": "Saved."

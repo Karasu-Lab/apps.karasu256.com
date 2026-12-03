@@ -6,12 +6,11 @@ import { ConfirmDelete } from '@/components/confirm-delete';
 import { LinkButton } from '@/components/link-button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useApps } from '@/providers/resources';
-import { deleteApp, setVisibility } from '@/server/actions';
+import { useAppListActions } from '@/hooks/use-apps';
 
 export function PublishedApps() {
   const { t } = useT('common');
-  const { data, busy, mutate } = useApps();
+  const { data, busy, setPublished, remove } = useAppListActions();
   return (
     <AppList
       apps={data?.filter((app) => app.statuses.includes('PUBLISHED') || app.statuses.join() === 'PRIVATE')}
@@ -22,12 +21,12 @@ export function PublishedApps() {
             <Switch
               disabled={busy}
               checked={app?.statuses.includes('PUBLISHED') ?? false}
-              onCheckedChange={(checked) => app && void mutate(() => setVisibility(app.id, checked))}
+              onCheckedChange={(checked) => app && void setPublished(app.id, checked)}
             />
             {t('app.visibility')}
           </Label>
           <LinkButton href={app && `/drafts/${app.id}/edit`}>{t('actions.edit')}</LinkButton>
-          <ConfirmDelete disabled={busy} onConfirm={() => app && void mutate(() => deleteApp(app.id))} />
+          <ConfirmDelete disabled={busy} onConfirm={() => app && void remove(app.id)} />
         </>
       )}
     />

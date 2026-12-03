@@ -1,8 +1,8 @@
 'use client';
 
 import { createAuthClient } from 'better-auth/react';
+import { AppError, ErrorCode } from 'contract';
 import { useMemo, useTransition } from 'react';
-import { thrownReply } from '@/lib/reply';
 import { useReportError } from './use-report-error';
 
 export function useAuth(apiUrl: string) {
@@ -10,14 +10,16 @@ export function useAuth(apiUrl: string) {
   const report = useReportError();
   const [pending, startTransition] = useTransition();
 
-  const run = (request: string, action: () => Promise<{ error: unknown }>, onSuccess?: () => void) =>
+  const run = (action: () => Promise<{ error: unknown }>, onSuccess?: () => void) =>
     startTransition(async () => {
       try {
         const { error } = await action();
-        if (error) report(thrownReply(request, error));
-        else onSuccess?.();
+        if (error) throw new AppError(ErrorCode.INTERNAL, { cause: error });
+        onSuccess?.();
       } catch (error) {
-        report(thrownReply(request, error));
+        const failure = error instanceof AppError ? error : new AppError(ErrorCode.CONNECTION, { cause: error });
+        console.error(failure);
+        report(failure.code);
       }
     });
 
@@ -27,11 +29,10 @@ export function useAuth(apiUrl: string) {
       const { origin, pathname, search } = window.location;
       const callbackURL = new URL('/', origin);
       callbackURL.searchParams.set('next', `${pathname}${search}`);
-      run('sign in', () => client.signIn.social({ provider: 'oidc', callbackURL: callbackURL.toString() }));
+      run(() => client.signIn.social({ provider: 'oidc', callbackURL: callbackURL.toString() }));
     },
     signOut: () =>
       run(
-        'sign out',
         () => client.signOut(),
         () => window.location.reload()
       ),

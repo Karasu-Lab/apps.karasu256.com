@@ -1,15 +1,15 @@
 'use client';
 
+import { AppError, ErrorCode } from 'contract';
 import { useRouter } from 'next/navigation';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState, useTransition } from 'react';
-import { z } from 'zod';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState, useTransition } from 'react';
+import type { z } from 'zod';
 import { useReportError } from '@/hooks/use-report-error';
-import { type Parsed, parseReply, type Reply, thrownReply } from '@/lib/reply';
+import { readReply, type Reply } from '@/lib/reply';
 import { useFatalError } from './error-dialog';
 
 export function createResource<T extends z.ZodType>(schema: T) {
   function useController(load: () => Promise<Reply>) {
-    const id = useId();
     const router = useRouter();
     const report = useReportError();
     const showFatal = useFatalError();
@@ -17,43 +17,46 @@ export function createResource<T extends z.ZodType>(schema: T) {
     const loaded = useRef(false);
     const [pending, startTransition] = useTransition();
 
-    const fail = useCallback(
-      (reply: Reply, error: z.ZodError, retry?: () => void) => {
-        if (reply.status === 401) return router.refresh();
-        console.error(reply.request, reply.status, error);
-        if (retry) showFatal({ id, reply, retry });
-        else report(reply);
+    const handle = useCallback(
+      (error: unknown, notify: (code: number) => void) => {
+        const failure = error instanceof AppError ? error : new AppError(ErrorCode.CONNECTION, { cause: error });
+        if (failure.status === 401) return router.refresh();
+        console.error(failure);
+        notify(failure.code);
       },
-      [id, report, router, showFatal]
+      [router]
     );
 
-    const refresh = useCallback(
-      async function reload(): Promise<void> {
-        const reply = await load().catch((error) => thrownReply('load', error));
-        const parsed = parseReply(reply, schema);
-        if (!parsed.success) return fail(reply, parsed.error, loaded.current ? undefined : () => void reload());
+    const refresh = useCallback(async () => {
+      try {
+        const next = readReply(await load(), schema);
         loaded.current = true;
-        setData(() => parsed.data.body);
-      },
-      [fail, load]
-    );
+        setData(() => next);
+      } catch (error) {
+        handle(error, loaded.current ? report : showFatal);
+      }
+    }, [handle, load, report, showFatal]);
 
     useEffect(() => {
       void refresh();
     }, [refresh]);
 
     const mutate = useCallback(
-      <R extends z.ZodType = z.ZodUnknown>(action: () => Promise<Reply>, body?: R) =>
-        new Promise<Parsed<R>>((resolve) => {
+      (action: () => Promise<unknown>) =>
+        new Promise<boolean>((resolve) => {
           startTransition(async () => {
-            const outcome = await action().catch((error) => thrownReply('action', error));
-            const parsed = parseReply(outcome, (body ?? z.unknown()) as R);
-            if (!parsed.success) fail(outcome, parsed.error);
+            let succeeded = false;
+            try {
+              await action();
+              succeeded = true;
+            } catch (error) {
+              handle(error, report);
+            }
             await refresh();
-            resolve(parsed);
+            resolve(succeeded);
           });
         }),
-      [fail, refresh]
+      [handle, refresh, report]
     );
 
     return { data, busy: data === undefined || pending, mutate };

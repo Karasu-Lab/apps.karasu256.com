@@ -1,4 +1,4 @@
-import { profileSchema } from 'contract';
+import { AppError, ErrorCode, type Profile, profileSchema } from 'contract';
 import { I18nProvider } from 'next-i18next/client';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
@@ -7,7 +7,7 @@ import { SignInCard } from '@/components/sign-in-card';
 import { Toaster } from '@/components/ui/sonner';
 import { parseEnv } from '@/config/env';
 import { getResources, getT } from '@/i18n/server';
-import { parseReply } from '@/lib/reply';
+import { readReply } from '@/lib/reply';
 import { ErrorDialogProvider } from '@/providers/error-dialog';
 import { loadProfile } from '@/server/actions';
 import './globals.css';
@@ -19,21 +19,26 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { i18n, lng } = await getT('common');
-  const reply = await loadProfile();
-  const profile = parseReply(reply, profileSchema);
-  if (!profile.success && reply.status !== 401) console.error(reply.request, reply.status, profile.error);
+  let profile: Profile | undefined;
+  let failure: AppError | undefined;
+  try {
+    profile = readReply(await loadProfile(), profileSchema);
+  } catch (error) {
+    failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
+    if (failure.code !== ErrorCode.UNAUTHORIZED) console.error(failure);
+  }
 
   return (
     <html lang={lng}>
       <body>
         <I18nProvider language={lng} resources={getResources(i18n)}>
           <ErrorDialogProvider>
-            {profile.success ? (
-              <Shell userName={profile.data.body.name}>{children}</Shell>
-            ) : reply.status === 401 ? (
+            {profile ? (
+              <Shell userName={profile.name}>{children}</Shell>
+            ) : failure?.code === ErrorCode.UNAUTHORIZED ? (
               <SignInCard apiUrl={parseEnv().API_URL} />
             ) : (
-              <FatalFailure reply={reply} />
+              <FatalFailure code={failure?.code ?? ErrorCode.INTERNAL} />
             )}
           </ErrorDialogProvider>
           <Toaster />

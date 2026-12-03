@@ -21,7 +21,7 @@ export async function loadApp(id: string) {
 export async function loadEditor(id: string): Promise<Reply> {
   const [app, files] = await Promise.all([callApi(appPath(id)), callApi(appPath(id, '/files'))]);
   const failed = [app, files].find((reply) => reply.status !== 200);
-  return failed ?? { request: app.request, status: app.status, body: { app: app.body, files: files.body } };
+  return failed ?? { status: app.status, body: { app: app.body, files: files.body } };
 }
 
 export async function loadRepo() {

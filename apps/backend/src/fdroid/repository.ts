@@ -1,5 +1,5 @@
+import { AppError, ErrorCode } from 'contract';
 import type { Config } from '../config/env';
-import { conflict } from '../lib/errors';
 import { isLive } from '../lib/statuses';
 import type { Storage } from '../lib/storage';
 import type { AppRepository } from '../repositories/apps';
@@ -81,6 +81,6 @@ export class FdroidRepository {
       if (stale) await this.storage.remove(Object.keys(INDEX_FILES).map((name) => `${stale}/${name}`));
       if (meta.changes > 0) return;
     }
-    throw conflict('index_busy');
+    throw new AppError(ErrorCode.INDEX_BUSY);
   }
 }
