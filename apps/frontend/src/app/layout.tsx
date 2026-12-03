@@ -1,4 +1,4 @@
-import { AppError, ErrorCode, type Profile, profileSchema } from 'contract';
+import { AppError, InternalError, type Profile, profileSchema, UnauthorizedError } from 'contract';
 import { I18nProvider } from 'next-i18next/client';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   try {
     profile = readReply(reply, profileSchema);
   } catch (error) {
-    failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
+    failure = error instanceof AppError ? error : new InternalError({ cause: error });
     if (reply.status < 300 && failure.loggable) console.error(failure);
   }
 
@@ -38,10 +38,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
                 {children}
               </Shell>
-            ) : failure?.code === ErrorCode.UNAUTHORIZED.code ? (
+            ) : failure instanceof UnauthorizedError ? (
               <SignInCard apiUrl={parseEnv().API_URL} />
             ) : (
-              <FatalFailure code={failure?.code ?? ErrorCode.INTERNAL.code} />
+              <FatalFailure code={failure?.code ?? new InternalError().code} />
             )}
           </ErrorDialogProvider>
           <Toaster />

@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { generateKey } from 'openpgp';
 import { vi } from 'vitest';
 import { createApp } from '../src/app';
 import { parseEnv } from '../src/config/env';
+import { migrate } from '../src/lib/migrate';
 
 export const APP_URL = 'https://app.example.com';
 export const API_URL = 'https://api.example.com';
@@ -14,7 +13,6 @@ export const STORAGE_URL = 'https://storage.example.com';
 
 function memoryD1(): D1Database {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(join(import.meta.dirname, '../migrations/0001_init.sql'), 'utf8'));
 
   const statement = (sql: string, values: any[] = []) => {
     const execute = () => {
@@ -146,12 +144,15 @@ const cookies = (response: Response) =>
 export function createHarness() {
   mockProvider();
   const storage = new FakeStorage();
-  const handle = createApp({ config: parseEnv(testEnv), db: memoryD1(), bucket: storage.bucket, fetch: storage.fetch as typeof fetch });
+  const db = memoryD1();
+  const migrated = migrate(db);
+  const handle = createApp({ config: parseEnv(testEnv), db, bucket: storage.bucket, fetch: storage.fetch as typeof fetch });
 
   type Options = { method?: string; body?: unknown; cookie?: string; token?: string; headers?: Record<string, string> };
 
-  const request = (path: string, { method = 'GET', body, cookie, token, headers = {} }: Options = {}) =>
-    handle(
+  const request = async (path: string, { method = 'GET', body, cookie, token, headers = {} }: Options = {}) => {
+    await migrated;
+    return handle(
       new Request(`${API_URL}${path}`, {
         method,
         headers: {
@@ -163,6 +164,7 @@ export function createHarness() {
         body: body === undefined ? undefined : JSON.stringify(body),
       })
     );
+  };
 
   const json = async <T = any>(path: string, options?: Options): Promise<T> => {
     const response = await request(path, options);

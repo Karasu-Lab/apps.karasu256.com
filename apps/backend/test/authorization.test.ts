@@ -1,4 +1,4 @@
-import { ErrorCode } from 'contract';
+import { SigningMismatchError, SigningNotRegisteredError } from 'contract';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bytes, createHarness, deployBody, type Harness, onboard, PACKAGE, sha256, SIGNER, upload } from './fakes';
 
@@ -12,7 +12,7 @@ describe('authorization', () => {
   beforeEach(async () => {
     harness = createHarness();
     alice = await onboard(harness, 'alice');
-    bob = await onboard(harness, 'bob');
+    bob = await onboard(harness, 'bob', 'com.example.bob');
     ({ appId, releaseId } = await upload(harness, alice.secret, 1));
   });
 
@@ -111,7 +111,7 @@ describe('authorization', () => {
     expect(tokens.map((token: any) => token.id)).toEqual([bob.tokenId]);
     expect((await harness.request(`/api/tokens/${alice.tokenId}`, { method: 'DELETE', cookie: bob.cookie })).status).toBe(404);
     const [fingerprint] = await harness.json('/api/signing', { cookie: alice.cookie });
-    expect((await harness.request(`/api/signing/${fingerprint.id}`, { method: 'DELETE', cookie: bob.cookie })).status).toBe(404);
+    expect((await harness.request(`/api/signing/${fingerprint.packageName}`, { method: 'DELETE', cookie: bob.cookie })).status).toBe(404);
     expect(await harness.json('/api/signing', { cookie: alice.cookie })).toHaveLength(1);
   });
 
@@ -128,9 +128,9 @@ describe('authorization', () => {
     expect((await send({ ...deployBody(2), aab: {} })).status).toBe(415);
 
     const unknownSigner = await send({ ...deployBody(2), signer: { ...SIGNER, sha256: 'd'.repeat(64) } });
-    expect([unknownSigner.status, ((await unknownSigner.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_MISMATCH.code]);
+    expect([unknownSigner.status, ((await unknownSigner.json()) as any).error]).toEqual([409, new SigningMismatchError().code]);
     const unregistered = await send(deployBody(2, bytes('apk-2'), 'com.example.other'));
-    expect([unregistered.status, ((await unregistered.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_NOT_REGISTERED.code]);
+    expect([unregistered.status, ((await unregistered.json()) as any).error]).toEqual([409, new SigningNotRegisteredError().code]);
 
     const deployed = (await (await send(deployBody(2))).json()) as any;
     const tampered = await harness.storage.fetch(deployed.uploads.apk.url, {

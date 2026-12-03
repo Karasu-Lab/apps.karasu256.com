@@ -1,7 +1,7 @@
 'use client';
 
 import { createAuthClient } from 'better-auth/react';
-import { AppError, ErrorCode } from 'contract';
+import { AppError, ConnectionError, InternalError } from 'contract';
 import { useMemo, useTransition } from 'react';
 import { useReportError } from './use-report-error';
 
@@ -14,10 +14,10 @@ export function useAuth(apiUrl: string) {
     startTransition(async () => {
       try {
         const { error } = await action();
-        if (error) throw new AppError(ErrorCode.INTERNAL, { cause: error });
+        if (error) throw new InternalError({ cause: error });
         onSuccess?.();
       } catch (error) {
-        const failure = error instanceof AppError ? error : new AppError(ErrorCode.CONNECTION, { cause: error });
+        const failure = error instanceof AppError ? error : new ConnectionError({ cause: error });
         if (failure.loggable) console.error(failure);
         report(failure.code);
       }

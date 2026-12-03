@@ -1,6 +1,6 @@
 'use client';
 
-import { AppError, ErrorCode } from 'contract';
+import { AppError, ConnectionError } from 'contract';
 import { useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState, useTransition } from 'react';
 import type { z } from 'zod';
@@ -20,7 +20,7 @@ export function createResource<T extends z.ZodType>(schema: T) {
 
     const handle = useCallback(
       (error: unknown, notify: (code: number) => void) => {
-        const failure = error instanceof AppError ? error : new AppError(ErrorCode.CONNECTION, { cause: error });
+        const failure = error instanceof AppError ? error : new ConnectionError({ cause: error });
         if (failure.status === 401) return router.refresh();
         if (failure.loggable) console.error(failure);
         notify(failure.code);

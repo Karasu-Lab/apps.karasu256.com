@@ -2,7 +2,8 @@
   "title": "App Repository",
   "accountMenu": "Account menu",
   "signingOut": "Signing out…",
-  "tabs": { "published": "Published", "drafts": "Drafts", "settings": "Settings" },
+  "tabs": { "published": "Published", "drafts": "Drafts", "apps": "Apps", "settings": "Settings" },
+  "registeredApps": { "title": "Apps", "empty": "No apps are registered yet." },
   "signIn": { "title": "Sign in required", "description": "Sign in to manage your apps.", "action": "Sign in with Karasu Lab" },
   "actions": {
     "publish": "Publish",
@@ -16,6 +17,7 @@
     "create": "Create",
     "revoke": "Revoke",
     "register": "Register",
+    "info": "Info",
     "signOut": "Sign out"
   },
   "app": {
@@ -82,7 +84,8 @@
       "19909": "Select the icon again.",
       "19906": "This version already exists.",
       "19907": "This release has been deleted.",
-      "1990a": "The repository is being updated. Try again in a moment."
+      "1990a": "The repository is being updated. Try again in a moment.",
+      "19911": "This package is already used by another user."
     }
   },
   "saved": "Saved."
