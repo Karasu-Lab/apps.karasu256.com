@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { ClientRedirect } from '@/components/client-redirect';
 
 function localPath(next: string | string[] | undefined, fallback = '/published'): string {
   if (typeof next !== 'string') return fallback;
@@ -8,5 +8,5 @@ function localPath(next: string | string[] | undefined, fallback = '/published')
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-  redirect(localPath((await searchParams).next));
+  return <ClientRedirect to={localPath((await searchParams).next)} />;
 }
