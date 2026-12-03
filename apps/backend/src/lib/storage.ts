@@ -34,8 +34,8 @@ export class Storage {
     return { url: presign(this.credentials, { method: 'PUT', key, expiresIn, headers }), headers };
   }
 
-  presignDownload(key: string, method: 'GET' | 'HEAD' = 'GET', expiresIn = 300): string {
-    return presign(this.credentials, { method, key, expiresIn });
+  presignDownload(key: string, method: 'GET' | 'HEAD' = 'GET', expiresIn = 300, filename?: string): string {
+    return presign(this.credentials, { method, key, expiresIn, filename });
   }
 
   async matches(key: string, file: { size: number; sha256: string }): Promise<boolean> {
