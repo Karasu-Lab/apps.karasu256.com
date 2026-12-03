@@ -66,7 +66,7 @@
     "methodsHint": "キーごとにアクセスできる範囲を選びます。",
     "expiresAt": "有効期限",
     "expiresNever": "Never",
-    "secretTitle": "今すぐキーをコピーしてください",
+    "secretTitle": "APIキーを作成しました",
     "secretDescription": "表示されるのは一度だけです。",
     "revoked": "失効済み",
     "lastUsed": "最終使用",
