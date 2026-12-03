@@ -26,7 +26,7 @@ export function AppIcon({ app }: { app: AppSummary | undefined }) {
     };
   }, [id, hasIcon, updatedAt]);
 
-  if (url === undefined) return <Skeleton className="size-10 shrink-0 rounded-md" />;
-  if (url === null) return <BsAndroid2 className="size-10 shrink-0 text-muted-foreground" />;
-  return <img className="size-10 shrink-0 rounded-md object-cover" src={url} alt="" onError={() => setUrl(null)} />;
+  if (url === undefined) return <Skeleton className="size-14 shrink-0 rounded-lg" />;
+  if (url === null) return <BsAndroid2 className="size-14 shrink-0 text-muted-foreground" />;
+  return <img className="size-14 shrink-0 rounded-lg object-cover" src={url} alt="" onError={() => setUrl(null)} />;
 }

@@ -19,8 +19,9 @@ export function AppCard({ app, href, actions, ...props }: AppCardProps) {
 
   return (
     <Card {...props}>
-      <CardContent className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <CardContent className="flex items-center gap-3">
+        <AppIcon app={app} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           {app ? (
             <>
               {href ? (
@@ -39,10 +40,7 @@ export function AppCard({ app, href, actions, ...props }: AppCardProps) {
             </>
           )}
         </div>
-        <div className="relative flex items-center gap-2">
-          {actions}
-          <AppIcon app={app} />
-        </div>
+        <div className="relative flex items-center gap-2">{actions}</div>
       </CardContent>
     </Card>
   );
