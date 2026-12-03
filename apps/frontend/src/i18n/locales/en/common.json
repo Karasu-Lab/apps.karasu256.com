@@ -59,6 +59,7 @@
   "drafts": { "empty": "No drafts." },
   "delete": { "title": "Delete this item?", "description": "Uploaded files are removed and cannot be restored." },
   "settings": {
+    "theme": "Theme",
     "language": "Language",
     "api": "API settings",
     "apiKeys": "API keys",

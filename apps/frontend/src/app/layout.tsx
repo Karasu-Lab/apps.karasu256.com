@@ -9,6 +9,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { getResources, getT } from '@/i18n/server';
 import { ErrorDialogProvider } from '@/providers/error-dialog';
 import { MenuDrawerProvider } from '@/providers/menu-drawer';
+import { ThemeProvider } from '@/providers/theme';
 import { loadSession } from '@/server/session';
 import './globals.css';
 
@@ -37,21 +38,23 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const url = await siteUrl();
 
   return (
-    <html lang={lng}>
+    <html lang={lng} suppressHydrationWarning>
       <body>
         <OrganizationJsonLd name={t('title')} url={url.origin} logo={new URL('/icon.png', url).href} />
-        <I18nProvider language={lng} resources={getResources(i18n)}>
-          <ErrorDialogProvider>
-            {profile || failure instanceof UnauthorizedError ? (
-              <MenuDrawerProvider>
-                <div className="flex flex-col gap-6 px-4 py-6">{children}</div>
-              </MenuDrawerProvider>
-            ) : (
-              <FatalFailure code={failure?.code ?? new InternalError().code} />
-            )}
-          </ErrorDialogProvider>
-          <Toaster />
-        </I18nProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <I18nProvider language={lng} resources={getResources(i18n)}>
+            <ErrorDialogProvider>
+              {profile || failure instanceof UnauthorizedError ? (
+                <MenuDrawerProvider>
+                  <div className="flex flex-col gap-6 px-4 py-6">{children}</div>
+                </MenuDrawerProvider>
+              ) : (
+                <FatalFailure code={failure?.code ?? new InternalError().code} />
+              )}
+            </ErrorDialogProvider>
+            <Toaster />
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

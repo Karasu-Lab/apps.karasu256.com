@@ -59,6 +59,7 @@
   "drafts": { "empty": "ドラフトはありません。" },
   "delete": { "title": "削除しますか?", "description": "アップロード済みのファイルは削除され、元に戻せません。" },
   "settings": {
+    "theme": "テーマ",
     "language": "言語",
     "api": "API設定",
     "apiKeys": "API キー",
