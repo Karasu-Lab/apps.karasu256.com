@@ -13,8 +13,17 @@ const hexDigest = (length: number) =>
     .transform((value) => value.replace(/[:\s]/g, '').toLowerCase())
     .pipe(z.string().regex(new RegExp(`^[0-9a-f]{${length}}$`)));
 
-export const sha1Schema = hexDigest(40);
 export const sha256Schema = hexDigest(64);
+
+const certificateFingerprint = (bytes: number) =>
+  z
+    .string()
+    .transform((value) => value.replace(/[:\s]/g, '').toUpperCase())
+    .pipe(z.string().regex(new RegExp(`^[0-9A-F]{${bytes * 2}}$`)))
+    .transform((value) => value.replace(/(..)(?=.)/g, '$1:'));
+
+export const certificateSha1Schema = certificateFingerprint(20);
+export const certificateSha256Schema = certificateFingerprint(32);
 
 export const iconUploadSchema = z.object({
   size: z
@@ -34,7 +43,7 @@ export const deployRequestSchema = z.object({
   permissions: z.array(z.string().max(255)).max(500).default([]),
   nativecode: z.array(z.string().max(50)).max(20).default([]),
   name: z.string().min(1).max(100).optional(),
-  signer: z.object({ sha1: sha1Schema, sha256: sha256Schema }),
+  signer: z.object({ sha1: certificateSha1Schema, sha256: certificateSha256Schema }),
   apk: z.object({
     fileName: z.string().min(1).max(255),
     size: z
@@ -76,8 +85,8 @@ export const createTokenSchema = z.object({
 
 export const createFingerprintSchema = z.object({
   packageName: packageNameSchema,
-  sha1: sha1Schema,
-  sha256: sha256Schema,
+  sha1: certificateSha1Schema,
+  sha256: certificateSha256Schema,
 });
 
 export const appSummarySchema = z.object({
@@ -139,7 +148,6 @@ export const deployTokenSchema = z.object({
 export type DeployToken = z.infer<typeof deployTokenSchema>;
 
 export const fingerprintSchema = z.object({
-  id: z.string(),
   packageName: z.string(),
   sha1: z.string(),
   sha256: z.string(),

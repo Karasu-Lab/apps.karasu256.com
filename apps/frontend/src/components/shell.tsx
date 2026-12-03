@@ -26,7 +26,7 @@ export function Shell({ profile, apiUrl, accountsUrl, children }: ShellProps) {
       </header>
       <Tabs value={section} onValueChange={(value) => router.push(`/${value}`)}>
         <TabsList>
-          {(['published', 'drafts', 'settings'] as const).map((tab) => (
+          {(['published', 'drafts', 'apps', 'settings'] as const).map((tab) => (
             <TabsTrigger key={tab} value={tab}>
               {t(`tabs.${tab}`)}
             </TabsTrigger>

@@ -6,10 +6,16 @@ import {
   createTokenSchema,
   deployRequestSchema,
   encodeMethods,
-  ErrorCode,
   errorLogSchema,
   iconUploadSchema,
+  InternalError,
+  InvalidOriginError,
+  InvalidRequestError,
+  NotFoundError,
+  PackageRegisteredError,
+  TokenMethodNotAllowedError,
   UnauthorizedError,
+  UnsupportedAppBundleError,
 } from 'contract';
 import { Elysia } from 'elysia';
 import type { z } from 'zod';
@@ -32,12 +38,12 @@ export type Dependencies = {
 function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
-  throw new AppError(ErrorCode.INVALID_REQUEST, { cause: result.error });
+  throw new InvalidRequestError({ cause: result.error });
 }
 
 function respondWithError(request: Request, error: unknown, code: string | number = 'UNKNOWN'): Response {
-  const fallback = code === 'NOT_FOUND' ? ErrorCode.NOT_FOUND : code === 'PARSE' ? ErrorCode.INVALID_REQUEST : ErrorCode.INTERNAL;
-  const failure = error instanceof AppError ? error : new AppError(fallback, { cause: error });
+  const Fallback = code === 'NOT_FOUND' ? NotFoundError : code === 'PARSE' ? InvalidRequestError : InternalError;
+  const failure = error instanceof AppError ? error : new Fallback({ cause: error });
   if (failure.loggable) {
     const entry = errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error: failure });
     if (failure.status >= 500) console.error(entry);
@@ -57,13 +63,13 @@ export function createServices({ config, db, bucket }: Dependencies) {
   const apps = new AppRepository(db);
   const storage = new Storage(config, bucket);
   const fdroid = new FdroidRepository(config, db, apps, storage);
-  return { accounts, storage, fdroid, apps: new AppService(apps, accounts, storage, fdroid) };
+  return { accounts, storage, fdroid, appRepository: apps, apps: new AppService(apps, accounts, storage, fdroid) };
 }
 
 export function createApp(dependencies: Dependencies) {
   const { config, db } = dependencies;
   const fetcher = dependencies.fetch ?? ((input, init) => fetch(input, init));
-  const { accounts, storage, fdroid, apps } = createServices(dependencies);
+  const { accounts, storage, fdroid, apps, appRepository } = createServices(dependencies);
   const auth = createAuth(config, db, accounts);
   const appOrigin = new URL(config.APP_URL).origin;
 
@@ -71,7 +77,7 @@ export function createApp(dependencies: Dependencies) {
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session) throw new UnauthorizedError();
     const safe = request.method === 'GET' || request.method === 'HEAD';
-    if (!safe && request.headers.get('origin') !== appOrigin) throw new AppError(ErrorCode.INVALID_ORIGIN);
+    if (!safe && request.headers.get('origin') !== appOrigin) throw new InvalidOriginError();
     return session.user.id;
   }
 
@@ -79,7 +85,7 @@ export function createApp(dependencies: Dependencies) {
     const secret = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
     const grant = secret ? await accounts.verifyToken(secret) : null;
     if (!grant) throw new UnauthorizedError();
-    if (!allowsMethod(grant.permissions, request.method)) throw new AppError(ErrorCode.TOKEN_METHOD_NOT_ALLOWED);
+    if (!allowsMethod(grant.permissions, request.method)) throw new TokenMethodNotAllowedError();
     return grant;
   }
 
@@ -87,12 +93,12 @@ export function createApp(dependencies: Dependencies) {
     .onError(({ request, error, code }) => respondWithError(request, error, code))
     .get('/api/me', async ({ request }) => {
       const profile = await accounts.findProfile(await user(request));
-      if (!profile) throw new AppError(ErrorCode.NOT_FOUND);
+      if (!profile) throw new NotFoundError();
       return profile;
     })
     .post('/api/deploy', async ({ request, body }) => {
       const grant = await deployer(request);
-      if (isAppBundle(body)) throw new AppError(ErrorCode.UNSUPPORTED_APP_BUNDLE);
+      if (isAppBundle(body)) throw new UnsupportedAppBundleError();
       return apps.deploy(grant, parse(deployRequestSchema, body));
     })
     .post('/api/deploy/:id/complete', async ({ request, params }) => apps.complete(await deployer(request), params.id))
@@ -120,16 +126,24 @@ export function createApp(dependencies: Dependencies) {
       return accounts.createToken(userId, input.name, encodeMethods(input.methods), input.expiresAt ?? null);
     })
     .delete('/api/tokens/:id', async ({ request, params }) => {
-      if (!(await accounts.revokeToken(await user(request), params.id))) throw new AppError(ErrorCode.NOT_FOUND);
+      if (!(await accounts.revokeToken(await user(request), params.id))) throw new NotFoundError();
       return { ok: true };
     })
     .get('/api/signing', async ({ request }) => accounts.listFingerprints(await user(request)))
     .post('/api/signing', async ({ request, body }) => {
       const userId = await user(request);
-      return accounts.addFingerprint(userId, parse(createFingerprintSchema, body));
+      const input = parse(createFingerprintSchema, body);
+      const app = await appRepository.findByPackage(input.packageName);
+      if ((app && app.ownerId !== userId) || !(await accounts.saveFingerprint(userId, input))) throw new PackageRegisteredError();
+      return input;
     })
-    .delete('/api/signing/:id', async ({ request, params }) => {
-      if (!(await accounts.removeFingerprint(await user(request), params.id))) throw new AppError(ErrorCode.NOT_FOUND);
+    .get('/api/signing/:packageName', async ({ request, params }) => {
+      const fingerprint = await accounts.findFingerprint(await user(request), params.packageName);
+      if (!fingerprint) throw new NotFoundError();
+      return fingerprint;
+    })
+    .delete('/api/signing/:packageName', async ({ request, params }) => {
+      if (!(await accounts.removeFingerprint(await user(request), params.packageName))) throw new NotFoundError();
       return { ok: true };
     })
     .get('/api/repo', async ({ request }) => {
@@ -162,7 +176,7 @@ export function createApp(dependencies: Dependencies) {
       const response = await (isAuth ? auth.handler(request) : elysia.handle(request));
       if (isAuth && response.status >= 400) {
         const cause = { status: response.status, body: await response.clone().text() };
-        const error = response.status === 401 ? new UnauthorizedError({ cause }) : new AppError(ErrorCode.INTERNAL, { cause });
+        const error = response.status === 401 ? new UnauthorizedError({ cause }) : new InternalError({ cause });
         if (error.loggable) console.error(errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error }));
       }
       return withCors(request, response);

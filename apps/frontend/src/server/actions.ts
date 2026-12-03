@@ -36,6 +36,10 @@ export async function loadFingerprints() {
   return callApi('/api/signing');
 }
 
+export async function loadFingerprint(packageName: string) {
+  return callApi(`/api/signing/${encodeURIComponent(packageName)}`);
+}
+
 export async function setVisibility(id: string, published: boolean) {
   return callApi(appPath(id, published ? '/publish' : '/unpublish'), { method: 'POST' });
 }
@@ -76,6 +80,6 @@ export async function addFingerprint(input: { packageName: string; sha1: string;
   return callApi('/api/signing', { method: 'POST', body: input });
 }
 
-export async function removeFingerprint(id: string) {
-  return callApi(`/api/signing/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export async function removeFingerprint(packageName: string) {
+  return callApi(`/api/signing/${encodeURIComponent(packageName)}`, { method: 'DELETE' });
 }

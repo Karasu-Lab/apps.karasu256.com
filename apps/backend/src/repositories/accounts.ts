@@ -21,6 +21,10 @@ function toToken(row: Row): DeployToken {
   };
 }
 
+function toFingerprint(row: Row): Fingerprint {
+  return { packageName: row.app_id, sha1: row.sha1, sha256: row.sha256 };
+}
+
 export class AccountRepository {
   constructor(private readonly db: D1Database) {}
 
@@ -77,28 +81,29 @@ export class AccountRepository {
     return { id: row.id, userId: row.user_id, permissions: row.permissions };
   }
 
-  async listFingerprints(userId: string, packageName?: string): Promise<Fingerprint[]> {
-    const { results } = await this.db.prepare('SELECT * FROM signing_fingerprint WHERE user_id = ? ORDER BY package_name').bind(userId).all<Row>();
-    return results
-      .map((row) => ({ id: row.id, packageName: row.package_name, sha1: row.sha1, sha256: row.sha256 }))
-      .filter((fingerprint) => packageName === undefined || fingerprint.packageName === packageName);
+  async listFingerprints(userId: string): Promise<Fingerprint[]> {
+    const { results } = await this.db.prepare('SELECT * FROM app_signing WHERE user_id = ? ORDER BY app_id').bind(userId).all<Row>();
+    return results.map(toFingerprint);
   }
 
-  async addFingerprint(userId: string, input: Omit<Fingerprint, 'id'>): Promise<Fingerprint> {
-    const id = crypto.randomUUID();
-    await this.db
+  async findFingerprint(userId: string, packageName: string): Promise<Fingerprint | null> {
+    const row = await this.db.prepare('SELECT * FROM app_signing WHERE app_id = ? AND user_id = ?').bind(packageName, userId).first<Row>();
+    return row ? toFingerprint(row) : null;
+  }
+
+  async saveFingerprint(userId: string, input: Fingerprint): Promise<boolean> {
+    const { meta } = await this.db
       .prepare(
-        `INSERT INTO signing_fingerprint (id, user_id, package_name, sha1, sha256) VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT (user_id, package_name, sha256) DO UPDATE SET sha1 = excluded.sha1`
+        `INSERT INTO app_signing (app_id, user_id, sha1, sha256) VALUES (?, ?, ?, ?)
+         ON CONFLICT (app_id) DO UPDATE SET sha1 = excluded.sha1, sha256 = excluded.sha256 WHERE app_signing.user_id = excluded.user_id`
       )
-      .bind(id, userId, input.packageName, input.sha1, input.sha256)
+      .bind(input.packageName, userId, input.sha1, input.sha256)
       .run();
-    const saved = await this.listFingerprints(userId, input.packageName);
-    return saved.find((fingerprint) => fingerprint.sha256 === input.sha256) as Fingerprint;
+    return meta.changes > 0;
   }
 
-  async removeFingerprint(userId: string, id: string): Promise<boolean> {
-    const { meta } = await this.db.prepare('DELETE FROM signing_fingerprint WHERE id = ? AND user_id = ?').bind(id, userId).run();
+  async removeFingerprint(userId: string, packageName: string): Promise<boolean> {
+    const { meta } = await this.db.prepare('DELETE FROM app_signing WHERE app_id = ? AND user_id = ?').bind(packageName, userId).run();
     return meta.changes > 0;
   }
 }

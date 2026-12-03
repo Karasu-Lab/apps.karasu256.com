@@ -28,7 +28,7 @@ export function buildIndex(repo: { name: string; address: string; timestamp: num
         icon: app.icon
           ? { 'en-US': { name: `/${iconFileName(app.packageName, app.icon.sha256)}`, sha256: app.icon.sha256, size: app.icon.size } }
           : undefined,
-        preferredSigner: sorted[0].signerSha256,
+        preferredSigner: sorted[0].signerSha256.replaceAll(':', '').toLowerCase(),
       },
       versions: Object.fromEntries(
         sorted.map((release) => [
@@ -42,7 +42,7 @@ export function buildIndex(repo: { name: string; address: string; timestamp: num
               maxSdkVersion: release.maxSdkVersion ?? undefined,
               versionCode: release.versionCode,
               usesSdk: { minSdkVersion: release.minSdkVersion, targetSdkVersion: release.targetSdkVersion },
-              signer: { sha256: [release.signerSha256] },
+              signer: { sha256: [release.signerSha256.replaceAll(':', '').toLowerCase()] },
               usesPermission: release.permissions.map((name) => ({ name })),
             },
           },

@@ -10,3 +10,4 @@ export const [EditorProvider, useEditor] = createResource(z.object({ app: appDet
 export const [RepoProvider, useRepo] = createResource(repoInfoSchema);
 export const [TokensProvider, useTokens] = createResource(z.array(deployTokenSchema));
 export const [FingerprintsProvider, useFingerprints] = createResource(z.array(fingerprintSchema));
+export const [FingerprintProvider, useFingerprint] = createResource(fingerprintSchema);

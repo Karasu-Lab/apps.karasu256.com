@@ -1,4 +1,4 @@
-import { AppError, ErrorCode } from 'contract';
+import { InternalError, NotFoundError } from 'contract';
 import type { Storage } from '../lib/storage';
 import { apkFileName, iconFileName } from './index-v2';
 import { type FdroidRepository, INDEX_FILES } from './repository';
@@ -14,7 +14,7 @@ async function resolveKey(fdroid: FdroidRepository, name: string): Promise<strin
     const release = releases.find((candidate) => name === apkFileName(app.packageName, candidate.versionCode));
     if (release) return release.apkKey;
   }
-  throw new AppError(ErrorCode.NOT_FOUND);
+  throw new NotFoundError();
 }
 
 export async function serveRepoFile(
@@ -24,7 +24,7 @@ export async function serveRepoFile(
   request: Request,
   name: string
 ): Promise<Response> {
-  if (request.method !== 'GET' && request.method !== 'HEAD') throw new AppError(ErrorCode.NOT_FOUND);
+  if (request.method !== 'GET' && request.method !== 'HEAD') throw new NotFoundError();
   const url = storage.presignDownload(await resolveKey(fdroid, name), request.method);
 
   const headers = new Headers();
@@ -35,7 +35,7 @@ export async function serveRepoFile(
   const upstream = await fetcher(url, { method: request.method, headers });
   if (upstream.status >= 400) {
     const cause = { name, status: upstream.status, body: await upstream.text() };
-    throw new AppError(upstream.status === 404 ? ErrorCode.NOT_FOUND : ErrorCode.INTERNAL, { cause });
+    throw upstream.status === 404 ? new NotFoundError({ cause }) : new InternalError({ cause });
   }
 
   const responseHeaders = new Headers();

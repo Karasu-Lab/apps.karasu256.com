@@ -1,7 +1,9 @@
 'use client';
 
 import { METHODS } from 'contract';
+import { useT } from 'next-i18next/client';
 import { type FormEvent, useState } from 'react';
+import { toast } from 'sonner';
 import { z } from 'zod';
 import { readReply } from '@/lib/reply';
 import { useFingerprints, useTokens } from '@/providers/resources';
@@ -40,6 +42,7 @@ export function useTokenActions() {
 }
 
 export function useFingerprintActions() {
+  const { t } = useT('common');
   const { data: fingerprints, busy, mutate } = useFingerprints();
 
   async function register(event: FormEvent<HTMLFormElement>) {
@@ -47,10 +50,12 @@ export function useFingerprintActions() {
     const element = event.currentTarget;
     const form = new FormData(element);
     const input = { packageName: String(form.get('packageName')), sha1: String(form.get('sha1')), sha256: String(form.get('sha256')) };
-    if (await mutate(async () => readReply(await addFingerprint(input), z.unknown()))) element.reset();
+    if (!(await mutate(async () => readReply(await addFingerprint(input), z.unknown())))) return;
+    element.reset();
+    toast.success(t('saved'));
   }
 
-  const remove = (id: string) => mutate(async () => readReply(await removeFingerprint(id), z.unknown()));
+  const remove = (packageName: string) => mutate(async () => readReply(await removeFingerprint(packageName), z.unknown()));
 
   return { fingerprints, busy, register, remove };
 }

@@ -1,4 +1,4 @@
-import { AppError, ErrorCode } from 'contract';
+import { IndexBusyError } from 'contract';
 import type { Config } from '../config/env';
 import { isLive } from '../lib/statuses';
 import type { Storage } from '../lib/storage';
@@ -81,6 +81,6 @@ export class FdroidRepository {
       if (stale) await this.storage.remove(Object.keys(INDEX_FILES).map((name) => `${stale}/${name}`));
       if (meta.changes > 0) return;
     }
-    throw new AppError(ErrorCode.INDEX_BUSY);
+    throw new IndexBusyError();
   }
 }
