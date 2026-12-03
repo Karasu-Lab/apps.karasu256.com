@@ -18,8 +18,9 @@ export const envSchema = z.object({
   STORAGE_ACCESS_KEY_ID: z.string().min(1),
   STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
   STORAGE_REGION: z.string().min(1).default('auto'),
-  REPO_SIGNING_KEY: z.string().min(1),
-  REPO_SIGNING_CERT: z.string().min(1),
+  APPS_SECRET: z.string().min(32),
+  GPG_PRIVATE_KEY: z.base64().min(1),
+  GPG_KEY_PASS: z.string().min(1),
 });
 
 export type Config = z.infer<typeof envSchema>;

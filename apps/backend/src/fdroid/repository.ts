@@ -5,6 +5,7 @@ import type { Storage } from '../lib/storage';
 import type { AppRepository } from '../repositories/apps';
 import { buildEntry, buildIndex, type PublishedApp } from './index-v2';
 import { certificateFingerprint, signedJar } from './jar';
+import { loadSigningKey } from './signing-key';
 
 export const REPO_PATH = '/fdroid/repo';
 export const INDEX_FILES: Record<string, string> = {
@@ -28,7 +29,8 @@ export class FdroidRepository {
   }
 
   async info() {
-    const fingerprint = (await certificateFingerprint(this.config.REPO_SIGNING_CERT)).toUpperCase();
+    const { certificate } = await loadSigningKey(this.db, this.config);
+    const fingerprint = (await certificateFingerprint(certificate)).toUpperCase();
     return { address: this.address, fingerprint, addUrl: `${this.address}?fingerprint=${fingerprint}` };
   }
 
@@ -58,7 +60,8 @@ export class FdroidRepository {
         numPackages: Object.keys(index.packages).length,
       });
       const entryBytes = new Uint8Array(new TextEncoder().encode(JSON.stringify(entry)));
-      const jar = await signedJar('entry.json', entryBytes, this.config.REPO_SIGNING_KEY, this.config.REPO_SIGNING_CERT);
+      const { privateKey, certificate } = await loadSigningKey(this.db, this.config);
+      const jar = await signedJar('entry.json', entryBytes, privateKey, certificate);
 
       const prefix = `repo/${crypto.randomUUID()}`;
       const files: [string, Uint8Array][] = [

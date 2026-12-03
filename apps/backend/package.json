@@ -15,6 +15,7 @@
     "contract": "workspace:*",
     "elysia": "^1.4.32",
     "fflate": "^0.8.3",
+    "openpgp": "^6.3.3",
     "pkijs": "^4.0.1",
     "zod": "^4.6.7"
   },

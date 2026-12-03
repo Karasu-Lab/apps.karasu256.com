@@ -116,6 +116,13 @@ CREATE TABLE IF NOT EXISTS release (
   UNIQUE (app_id, version_code)
 );
 
+CREATE TABLE IF NOT EXISTS repo_signing (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  private_key TEXT NOT NULL,
+  certificate TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS repo_state (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   generation INTEGER NOT NULL,

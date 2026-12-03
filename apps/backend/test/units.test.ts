@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '../src/config/env';
 import { signedJar } from '../src/fdroid/jar';
+import { deriveSigningKey } from '../src/fdroid/signing-key';
 import { presign } from '../src/lib/sigv4';
 import { bytes, testEnv } from './fakes';
 
@@ -38,7 +39,8 @@ describe('SigV4', () => {
 
 describe('signed JAR', () => {
   it.skipIf(!hasJarsigner)('is accepted by jarsigner', async () => {
-    const jar = await signedJar('entry.json', bytes('{}'), testEnv.REPO_SIGNING_KEY, testEnv.REPO_SIGNING_CERT);
+    const { privateKey, certificate } = await deriveSigningKey(testEnv.GPG_PRIVATE_KEY, testEnv.GPG_KEY_PASS);
+    const jar = await signedJar('entry.json', bytes('{}'), privateKey, certificate);
     const path = join(mkdtempSync(join(tmpdir(), 'jar-')), 'entry.jar');
     writeFileSync(path, jar);
     expect(execFileSync('jarsigner', ['-J-Duser.language=en', '-verify', path]).toString()).toContain('jar verified');
