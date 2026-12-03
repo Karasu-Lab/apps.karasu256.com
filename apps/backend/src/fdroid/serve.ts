@@ -33,6 +33,7 @@ export async function serveRepoFile(
     if (value) headers.set(header, value);
   }
   const upstream = await fetcher(url, { method: request.method, headers });
+  if (upstream.status >= 400) console.error({ name, status: upstream.status }, await upstream.clone().text());
   if (upstream.status === 404) throw notFound();
 
   const responseHeaders = new Headers();

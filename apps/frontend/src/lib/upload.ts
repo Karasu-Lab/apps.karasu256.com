@@ -7,5 +7,5 @@ export async function describeFile(file: File) {
 export async function putFile(upload: { url: string; headers: Record<string, string> }, file: File) {
   const { 'content-length': _, ...headers } = upload.headers;
   const response = await fetch(upload.url, { method: 'PUT', headers, body: file });
-  if (!response.ok) throw new Error('upload_failed');
+  if (!response.ok) throw new Error(`Upload returned ${response.status}: ${await response.text()}`);
 }
