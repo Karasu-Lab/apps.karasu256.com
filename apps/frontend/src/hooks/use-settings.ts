@@ -50,9 +50,10 @@ export function useFingerprintActions() {
     const element = event.currentTarget;
     const form = new FormData(element);
     const input = { packageName: String(form.get('packageName')), sha1: String(form.get('sha1')), sha256: String(form.get('sha256')) };
-    if (!(await mutate(async () => readReply(await addFingerprint(input), z.unknown())))) return;
+    if (!(await mutate(async () => readReply(await addFingerprint(input), z.unknown())))) return false;
     element.reset();
     toast.success(t('saved'));
+    return true;
   }
 
   const remove = (packageName: string) => mutate(async () => readReply(await removeFingerprint(packageName), z.unknown()));

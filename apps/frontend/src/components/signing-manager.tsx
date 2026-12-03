@@ -1,10 +1,8 @@
 'use client';
 
 import { useT } from 'next-i18next/client';
-import { Button } from '@/components/ui/button';
+import { SigningForm } from '@/components/signing-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { useFingerprintActions } from '@/hooks/use-settings';
 
 export function SigningManager() {
@@ -19,25 +17,7 @@ export function SigningManager() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {fingerprints?.length === 0 && <p className="font-medium">{t('signing.required')}</p>}
-        <form onSubmit={register}>
-          <FieldGroup>
-            {(
-              [
-                ['packageName', t('app.package')],
-                ['sha1', t('signing.sha1')],
-                ['sha256', t('signing.sha256')],
-              ] as const
-            ).map(([name, label]) => (
-              <Field key={name}>
-                <FieldLabel htmlFor={name}>{label}</FieldLabel>
-                <Input id={name} name={name} required disabled={busy} />
-              </Field>
-            ))}
-            <Button type="submit" disabled={busy}>
-              {t('actions.register')}
-            </Button>
-          </FieldGroup>
-        </form>
+        <SigningForm busy={busy} onSubmit={register} />
       </CardContent>
     </Card>
   );

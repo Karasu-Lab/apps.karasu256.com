@@ -4,7 +4,7 @@
   "menu": "メニュー",
   "signingOut": "サインアウトしています…",
   "tabs": { "published": "公開済み", "drafts": "ドラフト", "apps": "アプリ一覧", "settings": "設定" },
-  "registeredApps": { "title": "アプリ一覧", "empty": "登録されたアプリはまだありません。" },
+  "registeredApps": { "title": "アプリ一覧", "empty": "登録されたアプリはまだありません。", "register": "アプリを登録" },
   "signIn": { "title": "サインインが必要です", "description": "アプリを管理するにはサインインしてください。", "action": "Karasu Lab でサインイン" },
   "actions": {
     "publish": "公開",
