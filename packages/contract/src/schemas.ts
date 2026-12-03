@@ -166,9 +166,17 @@ export const fingerprintSchema = z.object({
 
 export type Fingerprint = z.infer<typeof fingerprintSchema>;
 
+export const appVersionSchema = z.object({
+  versionCode: z.number(),
+  versionName: z.string(),
+});
+
+export type AppVersion = z.infer<typeof appVersionSchema>;
+
 export const appSigningSchema = z.object({
   packageName: z.string(),
   fingerprints: z.array(fingerprintSchema),
+  latestVersion: appVersionSchema.nullable(),
 });
 
 export type AppSigning = z.infer<typeof appSigningSchema>;

@@ -1,5 +1,5 @@
 import type { TokenPermissions } from 'access';
-import type { AppSigning, DeployToken, Profile } from 'contract';
+import type { AppSigning, AppVersion, DeployToken, Profile } from 'contract';
 
 type Row = Record<string, any>;
 
@@ -23,7 +23,12 @@ function toToken(row: Row): DeployToken {
 }
 
 function toSigning(row: Row): AppSigning {
-  return { packageName: row.app_id, fingerprints: JSON.parse(row.fingerprints) };
+  const versions: AppVersion[] = JSON.parse(row.versions);
+  return {
+    packageName: row.app_id,
+    fingerprints: JSON.parse(row.fingerprints),
+    latestVersion: versions.sort((a, b) => b.versionCode - a.versionCode)[0] ?? null,
+  };
 }
 
 export class AccountRepository {
@@ -98,7 +103,28 @@ export class AccountRepository {
     return row ? toSigning(row) : null;
   }
 
-  async saveSigning(userId: string, { packageName, fingerprints }: AppSigning): Promise<boolean> {
+  async hasVersion(userId: string, packageName: string, versionCode: number): Promise<boolean> {
+    const row = await this.db
+      .prepare(
+        `SELECT 1 FROM app_signing, json_each(app_signing.versions)
+         WHERE app_id = ? AND user_id = ? AND json_extract(json_each.value, '$.versionCode') = ?`
+      )
+      .bind(packageName, userId, versionCode)
+      .first<Row>();
+    return row !== null && row !== undefined;
+  }
+
+  async recordVersion(userId: string, packageName: string, { versionCode, versionName }: AppVersion): Promise<void> {
+    await this.db
+      .prepare(
+        `UPDATE app_signing SET versions = json_insert(versions, '$[#]', json_object('versionCode', ?, 'versionName', ?))
+         WHERE app_id = ? AND user_id = ?`
+      )
+      .bind(versionCode, versionName, packageName, userId)
+      .run();
+  }
+
+  async saveSigning(userId: string, { packageName, fingerprints }: Pick<AppSigning, 'packageName' | 'fingerprints'>): Promise<boolean> {
     const { meta } = await this.db
       .prepare(
         `INSERT INTO app_signing (app_id, user_id, fingerprints) VALUES (?, ?, ?)

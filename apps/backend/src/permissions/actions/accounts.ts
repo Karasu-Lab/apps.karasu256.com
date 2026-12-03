@@ -57,8 +57,9 @@ export class ListSigningAction implements IPermissionAction<unknown, unknown> {
 export class CreateSigningAction implements IPermissionAction<SigningInput, unknown> {
   async execute({ userId }: Actor, { data: { packageName, ...fingerprint }, services }: AppContext<SigningInput>) {
     const app = await services.apps.findByPackage(packageName);
-    const current = (await services.accounts.findSigning(userId, packageName))?.fingerprints ?? [];
-    const signing = { packageName, fingerprints: [...current.filter(({ sha256 }) => sha256 !== fingerprint.sha256), fingerprint] };
+    const current = await services.accounts.findSigning(userId, packageName);
+    const others = current?.fingerprints.filter(({ sha256 }) => sha256 !== fingerprint.sha256) ?? [];
+    const signing = { packageName, latestVersion: current?.latestVersion ?? null, fingerprints: [...others, fingerprint] };
     if ((app && app.ownerId !== userId) || !(await services.accounts.saveSigning(userId, signing))) throw new PackageRegisteredError();
     return signing;
   }
@@ -66,11 +67,12 @@ export class CreateSigningAction implements IPermissionAction<SigningInput, unkn
 
 export class UpdateFingerprintAction implements IPermissionAction<Fingerprint, unknown> {
   async execute({ userId }: Actor, { params, data, services }: AppContext<Fingerprint>) {
-    const { packageName, fingerprints } = (await services.accounts.findSigning(userId, params.packageName))!;
+    const current = (await services.accounts.findSigning(userId, params.packageName))!;
+    const { fingerprints } = current;
     const target = decodeURIComponent(params.sha256);
     if (!fingerprints.some(({ sha256 }) => sha256 === target)) throw new NotFoundError();
     const signing = {
-      packageName,
+      ...current,
       fingerprints: fingerprints
         .filter(({ sha256 }) => sha256 === target || sha256 !== data.sha256)
         .map((fingerprint) => (fingerprint.sha256 === target ? data : fingerprint)),
@@ -82,10 +84,10 @@ export class UpdateFingerprintAction implements IPermissionAction<Fingerprint, u
 
 export class DeleteFingerprintAction implements IPermissionAction<unknown, unknown> {
   async execute({ userId }: Actor, { params, services }: AppContext<unknown>) {
-    const { packageName, fingerprints } = (await services.accounts.findSigning(userId, params.packageName))!;
+    const current = (await services.accounts.findSigning(userId, params.packageName))!;
     const target = decodeURIComponent(params.sha256);
-    if (!fingerprints.some(({ sha256 }) => sha256 === target)) throw new NotFoundError();
-    const signing = { packageName, fingerprints: fingerprints.filter(({ sha256 }) => sha256 !== target) };
+    if (!current.fingerprints.some(({ sha256 }) => sha256 === target)) throw new NotFoundError();
+    const signing = { ...current, fingerprints: current.fingerprints.filter(({ sha256 }) => sha256 !== target) };
     await services.accounts.saveSigning(userId, signing);
     return signing;
   }

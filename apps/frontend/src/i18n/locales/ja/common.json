@@ -8,7 +8,9 @@
     "title": "アプリ一覧",
     "empty": "登録されたアプリはまだありません。",
     "register": "フィンガープリントを登録",
-    "noFingerprints": "フィンガープリントはまだありません。"
+    "noFingerprints": "フィンガープリントはまだありません。",
+    "latestVersion": "最新バージョン",
+    "noVersion": "なし"
   },
   "signIn": { "title": "サインインが必要です", "description": "アプリを管理するにはサインインしてください。", "action": "Karasu Lab でサインイン" },
   "actions": {

@@ -31,6 +31,12 @@ export function AppRegistrationList() {
                     {fingerprint.packageName}
                   </Link>
                 </ItemTitle>
+                <ItemDescription>
+                  {t('registeredApps.latestVersion')}:{' '}
+                  {fingerprint.latestVersion
+                    ? `${fingerprint.latestVersion.versionName} (${fingerprint.latestVersion.versionCode})`
+                    : t('registeredApps.noVersion')}
+                </ItemDescription>
                 <ItemDescription className={mobile ? 'line-clamp-1 break-all' : 'line-clamp-none'}>
                   SHA-256: {fingerprint.fingerprints[0]?.sha256}
                 </ItemDescription>
