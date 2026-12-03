@@ -2,7 +2,8 @@
   "name": "workspace",
   "private": true,
   "scripts": {
-    "build": "pnpm -r run build",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "format": "prettier --write .",
@@ -10,6 +11,7 @@
   },
   "packageManager": "pnpm@12.15.0",
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13"
   }
 }
