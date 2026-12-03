@@ -26,7 +26,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <CardDescription>{t('signIn.description')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button className="w-full" onClick={() => auth.signIn.social({ provider: 'oidc', callbackURL: window.location.href })}>
+            <Button
+              className="w-full"
+              onClick={() => {
+                const { origin, pathname, search } = window.location;
+                const callbackURL = new URL('/', origin);
+                callbackURL.searchParams.set('next', `${pathname}${search}`);
+                void auth.signIn.social({ provider: 'oidc', callbackURL: callbackURL.toString() });
+              }}
+            >
               {t('signIn.action')}
             </Button>
           </CardContent>

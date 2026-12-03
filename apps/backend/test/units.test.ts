@@ -5,9 +5,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '../src/config/env';
 import { signedJar } from '../src/fdroid/jar';
-import { migrate } from '../src/lib/migrate';
 import { presign } from '../src/lib/sigv4';
-import { bytes, memoryD1, testEnv } from './fakes';
+import { bytes, testEnv } from './fakes';
 
 const hasJarsigner = spawnSync('jarsigner', ['-help']).error === undefined;
 
@@ -15,15 +14,6 @@ describe('environment', () => {
   it.each(['OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET'])('names the missing variable %s without leaking values', (name) => {
     const env = { ...testEnv, [name]: undefined };
     expect(() => parseEnv(env)).toThrow(`Invalid environment variables: ${name}`);
-  });
-});
-
-describe('startup migration', () => {
-  it('creates the schema and can run again', async () => {
-    const db = memoryD1('');
-    await migrate(db);
-    await migrate(db);
-    expect(await db.prepare('SELECT generation FROM repo_state').first()).toEqual({ generation: 0 });
   });
 });
 

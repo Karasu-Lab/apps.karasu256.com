@@ -32,6 +32,7 @@ export function createAuth(config: Config, db: D1Database, accounts: AccountRepo
             discoveryUrl: `${config.OIDC_ISSUER}/.well-known/openid-configuration`,
             clientId: config.OIDC_CLIENT_ID,
             clientSecret: config.OIDC_CLIENT_SECRET,
+            redirectURI: `${config.APP_URL}/api/auth/callback/${providerId}`,
             authentication: 'basic',
             scopes: ['openid', 'profile', 'email'],
             pkce: true,

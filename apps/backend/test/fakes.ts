@@ -13,9 +13,9 @@ export const API_URL = 'https://api.example.com';
 export const ISSUER = 'https://id.example.com';
 export const STORAGE_URL = 'https://storage.example.com';
 
-export function memoryD1(schema = readFileSync(join(import.meta.dirname, '../migrations/0001_init.sql'), 'utf8')): D1Database {
+function memoryD1(): D1Database {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(schema);
+  sqlite.exec(readFileSync(join(import.meta.dirname, '../migrations/0001_init.sql'), 'utf8'));
 
   const statement = (sql: string, values: any[] = []) => {
     const execute = () => {

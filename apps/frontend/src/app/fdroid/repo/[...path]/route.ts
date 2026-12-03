@@ -1,9 +1,4 @@
-import { apiBinding, parseEnv } from '@/config/env';
+import { forwardToApi } from '@/lib/forward';
 
-async function proxy(request: Request): Promise<Response> {
-  const { pathname, search } = new URL(request.url);
-  return apiBinding().fetch(new Request(new URL(`${pathname}${search}`, parseEnv().API_URL), request));
-}
-
-export const GET = proxy;
-export const HEAD = proxy;
+export const GET = forwardToApi;
+export const HEAD = forwardToApi;
