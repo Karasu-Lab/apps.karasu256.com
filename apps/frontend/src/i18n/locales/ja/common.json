@@ -35,7 +35,7 @@
     "sdk": "SDK (最小 / ターゲット)",
     "permissions": "権限",
     "nativecode": "ネイティブコード",
-    "signer": "署名証明書",
+    "signer": "署名",
     "declared": "これらの値はアップロード側の申告値で、サーバーは APK の中身を読み取っていません。",
     "locale": { "en-US": "英語", "ja": "日本語" }
   },
@@ -45,7 +45,7 @@
   "delete": { "title": "削除しますか?", "description": "アップロード済みのファイルは削除され、元に戻せません。" },
   "settings": {
     "language": "言語",
-    "signing": "署名証明書",
+    "api": "API設定",
     "tokens": "デプロイトークン",
     "tokenName": "トークン名",
     "methods": "許可する HTTP メソッド",
@@ -59,9 +59,9 @@
     "never": "なし"
   },
   "signing": {
-    "title": "署名証明書",
-    "description": "デプロイの前に、署名証明書の SHA-1 と SHA-256 ダイジェストを登録してください。",
-    "required": "アプリをデプロイする前に、署名証明書を登録してください。",
+    "title": "アプリの登録",
+    "description": "デプロイの前に、アプリのパッケージ名と、署名の SHA-1 と SHA-256 ダイジェストを登録してください。",
+    "required": "デプロイする前に、アプリを登録してください。",
     "sha1": "SHA-1",
     "sha256": "SHA-256"
   },
