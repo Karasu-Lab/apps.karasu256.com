@@ -14,11 +14,23 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
-export function ConfirmDelete({ label, disabled, onConfirm }: { label?: string; disabled?: boolean; onConfirm: () => void }) {
+type ConfirmDeleteProps = {
+  label?: string;
+  disabled?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onConfirm: () => void;
+};
+
+export function ConfirmDelete({ label, disabled, open, onOpenChange, onConfirm }: ConfirmDeleteProps) {
   const { t } = useT('common');
   return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" disabled={disabled} />}>{label ?? t('actions.delete')}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {open === undefined && (
+        <AlertDialogTrigger render={<Button variant="destructive" size="sm" disabled={disabled} />}>
+          {label ?? t('actions.delete')}
+        </AlertDialogTrigger>
+      )}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('delete.title')}</AlertDialogTitle>
@@ -26,7 +38,14 @@ export function ConfirmDelete({ label, disabled, onConfirm }: { label?: string; 
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t('actions.cancel')}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>{label ?? t('actions.delete')}</AlertDialogAction>
+          <AlertDialogAction
+            onClick={() => {
+              onConfirm();
+              onOpenChange?.(false);
+            }}
+          >
+            {label ?? t('actions.delete')}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
