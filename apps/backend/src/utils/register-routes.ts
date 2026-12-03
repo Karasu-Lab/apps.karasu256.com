@@ -17,7 +17,7 @@ export function registerRoutes(
         return handler.validate(method, await handler[method]!(request, actor, { params, data: body, services }));
       };
 
-    if (handler.authentication === 'none') {
+    if (path.endsWith('/*')) {
       elysia.all(path, handle('GET') as any, { parse: 'none' });
       continue;
     }

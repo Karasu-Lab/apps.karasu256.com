@@ -5,7 +5,7 @@ import { ReadRepoPermission } from '../permissions/repo';
 import type { Actor, AppContext, HttpMethod, IRouteHandler } from './types';
 
 export class RepoHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = 'none';
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ReadRepoPermission(), request, actor, context);

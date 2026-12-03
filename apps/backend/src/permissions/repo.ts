@@ -1,7 +1,9 @@
 import { ReadRepoAction } from './actions/repo';
-import { SessionPermission } from './types';
+import type { IPermission } from './types';
 
-export class ReadRepoPermission extends SessionPermission<unknown, unknown> {
+export class ReadRepoPermission implements IPermission<unknown, unknown> {
   readonly id = 'repo.read';
   readonly action = new ReadRepoAction();
+
+  verify(): void {}
 }
