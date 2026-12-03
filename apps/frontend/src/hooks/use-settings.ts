@@ -1,41 +1,30 @@
 'use client';
 
-import { METHODS } from 'contract';
+import type { TokenPermissions } from 'contract';
 import { useT } from 'next-i18next/client';
 import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { readReply } from '@/lib/reply';
 import { useFingerprint, useFingerprints, useTokens } from '@/providers/resources';
-import { addFingerprint, createToken, removeFingerprint, removeSigning, revokeToken, updateFingerprint } from '@/server/actions';
+import { addFingerprint, createToken, removeFingerprint, removeSigning, revokeToken, updateFingerprint, updateToken } from '@/server/actions';
 
 export function useTokenActions() {
   const { data: tokens, busy, mutate } = useTokens();
   const [secret, setSecret] = useState<string>();
-  const [expiresOn, setExpiresOn] = useState<Date>();
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const element = event.currentTarget;
-    const form = new FormData(element);
-    const input = {
-      name: String(form.get('name')),
-      methods: METHODS.filter((method) => form.get(method) !== null),
-      expiresAt: expiresOn && new Date(expiresOn).setHours(23, 59, 59, 999),
-    };
-    const succeeded = await mutate(async () => setSecret(readReply(await createToken(input), z.object({ secret: z.string() })).secret));
-    if (!succeeded) return;
-    element.reset();
-    setExpiresOn(undefined);
-  }
+  const create = (input: { name: string; permissions: TokenPermissions; expiresAt?: number }) =>
+    mutate(async () => setSecret(readReply(await createToken(input), z.object({ secret: z.string() })).secret));
+
+  const update = (id: string, input: { name: string; permissions: TokenPermissions }) =>
+    mutate(async () => readReply(await updateToken(id, input), z.unknown()));
 
   return {
     tokens,
     busy,
     secret,
-    expiresOn,
-    setExpiresOn,
     create,
+    update,
     dismissSecret: () => setSecret(undefined),
     revoke: (id: string) => mutate(async () => readReply(await revokeToken(id), z.unknown())),
   };

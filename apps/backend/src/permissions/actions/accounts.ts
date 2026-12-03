@@ -1,10 +1,10 @@
 import {
   type createFingerprintSchema,
   type createTokenSchema,
-  encodeMethods,
   type Fingerprint,
   NotFoundError,
   PackageRegisteredError,
+  type updateTokenSchema,
 } from 'contract';
 import type { z } from 'zod';
 import type { Actor, AppContext } from '../../routes/types';
@@ -29,7 +29,15 @@ export class ListTokensAction implements IPermissionAction<unknown, unknown> {
 
 export class CreateTokenAction implements IPermissionAction<TokenInput, unknown> {
   async execute({ userId }: Actor, { data, services }: AppContext<TokenInput>) {
-    return services.accounts.createToken(userId, data.name, encodeMethods(data.methods), data.expiresAt ?? null);
+    return services.accounts.createToken(userId, data.name, data.permissions, data.expiresAt ?? null);
+  }
+}
+
+export class UpdateTokenAction implements IPermissionAction<z.output<typeof updateTokenSchema>, unknown> {
+  async execute({ userId }: Actor, { params, data, services }: AppContext<z.output<typeof updateTokenSchema>>) {
+    const token = await services.accounts.updateToken(userId, params.id, data.name, data.permissions);
+    if (!token) throw new NotFoundError();
+    return token;
   }
 }
 

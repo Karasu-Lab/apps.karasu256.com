@@ -1,26 +1,20 @@
-export const METHOD_BITS = {
-  GET: 1,
-  POST: 2,
-  PUT: 4,
-  PATCH: 8,
-  DELETE: 16,
-} as const;
+export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
-export type Method = keyof typeof METHOD_BITS;
+export type Method = (typeof METHODS)[number];
 
-export const METHODS = Object.keys(METHOD_BITS) as Method[];
+export const RESOURCE_METHODS = {
+  profile: ['GET'],
+  apps: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  signing: ['GET', 'POST', 'PUT', 'DELETE'],
+  deploy: ['POST'],
+} as const satisfies Record<string, readonly Method[]>;
 
-export function encodeMethods(methods: Iterable<Method>): number {
-  let mask = 0;
-  for (const method of methods) mask |= METHOD_BITS[method];
-  return mask;
-}
+export type Resource = keyof typeof RESOURCE_METHODS;
 
-export function decodeMethods(mask: number): Method[] {
-  return METHODS.filter((method) => (mask & METHOD_BITS[method]) !== 0);
-}
+export const RESOURCES = Object.keys(RESOURCE_METHODS) as Resource[];
 
-export function allowsMethod(mask: number, method: string): boolean {
-  const bit = METHOD_BITS[(method === 'HEAD' ? 'GET' : method) as Method];
-  return bit !== undefined && (mask & bit) !== 0;
+export type TokenPermissions = Partial<Record<Resource, Method[]>>;
+
+export function allowsMethod(permissions: TokenPermissions, resource: Resource, method: string): boolean {
+  return permissions[resource]?.includes((method === 'HEAD' ? 'GET' : method) as Method) ?? false;
 }

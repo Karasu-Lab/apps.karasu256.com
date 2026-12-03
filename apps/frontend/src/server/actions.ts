@@ -1,6 +1,6 @@
 'use server';
 
-import type { AppMetadata } from 'contract';
+import type { AppMetadata, TokenPermissions } from 'contract';
 import type { Reply } from '@/lib/reply';
 import { callApi } from './api';
 
@@ -68,8 +68,12 @@ export async function completeIcon(id: string) {
   return callApi(appPath(id, '/icon/complete'), { method: 'POST' });
 }
 
-export async function createToken(input: { name: string; methods: string[]; expiresAt?: number }) {
+export async function createToken(input: { name: string; permissions: TokenPermissions; expiresAt?: number }) {
   return callApi('/api/tokens', { method: 'POST', body: input });
+}
+
+export async function updateToken(id: string, input: { name: string; permissions: TokenPermissions }) {
+  return callApi(`/api/tokens/${encodeURIComponent(id)}`, { method: 'PUT', body: input });
 }
 
 export async function revokeToken(id: string) {

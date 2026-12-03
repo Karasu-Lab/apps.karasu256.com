@@ -1,7 +1,7 @@
 'use client';
 
 import { useT } from 'next-i18next/client';
-import { ConfirmDelete } from '@/components/confirm-delete';
+import { TokenMenu } from '@/components/token-menu';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
@@ -10,7 +10,7 @@ import { useTokenActions } from '@/hooks/use-settings';
 
 export function ApiKeyList() {
   const { t, i18n } = useT('common');
-  const { tokens, busy, revoke } = useTokenActions();
+  const { tokens, busy, update, revoke } = useTokenActions();
   const format = (timestamp: number | null) => (timestamp ? new Date(timestamp).toLocaleString(i18n.language) : undefined);
 
   return (
@@ -29,15 +29,23 @@ export function ApiKeyList() {
                   {token.name} <code>{token.prefix}…</code>
                 </ItemTitle>
                 <ItemDescription>
-                  {token.methods.join(', ')} · {t('settings.expiresAt')}: {format(token.expiresAt) ?? t('settings.expiresNever')} ·{' '}
-                  {t('settings.lastUsed')}: {format(token.lastUsedAt) ?? t('settings.never')}
+                  {Object.entries(token.permissions)
+                    .map(([resource, methods]) => `${t(`settings.resources.${resource}`)}: ${methods.join(', ')}`)
+                    .join(' / ')}{' '}
+                  · {t('settings.expiresAt')}: {format(token.expiresAt) ?? t('settings.expiresNever')} · {t('settings.lastUsed')}:{' '}
+                  {format(token.lastUsedAt) ?? t('settings.never')}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 {token.revokedAt ? (
                   <Badge variant="secondary">{t('settings.revoked')}</Badge>
                 ) : (
-                  <ConfirmDelete label={t('actions.revoke')} disabled={busy} onConfirm={() => void revoke(token.id)} />
+                  <TokenMenu
+                    token={token}
+                    busy={busy}
+                    onUpdate={({ name, permissions }) => update(token.id, { name, permissions })}
+                    onRevoke={() => void revoke(token.id)}
+                  />
                 )}
               </ItemActions>
             </Item>

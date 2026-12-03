@@ -24,9 +24,9 @@ describe('core experience', () => {
   });
 
   it('3. issues a deploy token whose secret is shown once', async () => {
-    const created = await harness.json('/api/tokens', { method: 'POST', cookie, body: { name: 'ci', methods: ['POST'] } });
+    const created = await harness.json('/api/tokens', { method: 'POST', cookie, body: { name: 'ci', permissions: { deploy: ['POST'] } } });
     secret = created.secret;
-    expect(created.token).toMatchObject({ methods: ['POST'], prefix: secret.slice(0, 8) });
+    expect(created.token).toMatchObject({ permissions: { deploy: ['POST'] }, prefix: secret.slice(0, 8) });
     expect(JSON.stringify(await harness.json('/api/tokens', { cookie }))).not.toContain(secret);
     await harness.json('/api/signing', { method: 'POST', cookie, body: { packageName: PACKAGE, ...SIGNER } });
   });
