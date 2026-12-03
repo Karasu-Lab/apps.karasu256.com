@@ -1,5 +1,5 @@
-import { type AppMetadata, NoDataError } from 'contract';
-import { isLive } from '../../lib/statuses';
+import { type AppMetadata, NoDataError, PackageRegisteredError, SigningNotRegisteredError } from 'contract';
+import { isLive } from 'access';
 import type { Actor, AppContext } from '../../routes/types';
 import type { IPermissionAction } from '../types';
 import { detail, ownedApp, replaceIcon, summarize } from './shared';
@@ -7,6 +7,16 @@ import { detail, ownedApp, replaceIcon, summarize } from './shared';
 export class ListAppsAction implements IPermissionAction<unknown, unknown> {
   async execute({ userId }: Actor, { services }: AppContext<unknown>) {
     return (await services.apps.listOwned(userId)).map(summarize);
+  }
+}
+
+export class CreateAppAction implements IPermissionAction<{ packageName: string }, unknown> {
+  async execute({ userId }: Actor, { data, services }: AppContext<{ packageName: string }>) {
+    const existing = await services.apps.findByPackage(data.packageName);
+    if (existing && existing.ownerId !== userId) throw new PackageRegisteredError();
+    if (existing) return summarize(existing);
+    if (!(await services.accounts.findSigning(userId, data.packageName))) throw new SigningNotRegisteredError();
+    return summarize(await services.apps.create(userId, data.packageName, { localized: {} }));
   }
 }
 
@@ -20,7 +30,7 @@ export class UpdateAppAction implements IPermissionAction<AppMetadata, unknown> 
   async execute({ userId }: Actor, { params, data, services }: AppContext<AppMetadata>) {
     const app = await ownedApp(services, userId, params.id);
     await services.apps.setMetadata(app.id, data);
-    if (app.statuses.includes('PUBLISHED')) await services.fdroid.rebuild();
+    if (app.state.isPublished) await services.fdroid.rebuild();
     return detail(services, userId, params.id);
   }
 }

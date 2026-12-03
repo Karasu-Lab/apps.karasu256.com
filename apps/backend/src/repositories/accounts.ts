@@ -1,4 +1,5 @@
-import type { AppSigning, DeployToken, Profile, TokenPermissions } from 'contract';
+import type { TokenPermissions } from 'access';
+import type { AppSigning, DeployToken, Profile } from 'contract';
 
 type Row = Record<string, any>;
 

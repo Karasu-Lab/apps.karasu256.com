@@ -1,6 +1,7 @@
 'use client';
 
-import { type DeployToken, RESOURCE_METHODS, RESOURCES, type TokenPermissions } from 'contract';
+import { Resource, type TokenPermissions, TokenScopes } from 'access';
+import type { DeployToken } from 'contract';
 import { useT } from 'next-i18next/client';
 import { type FormEvent, useState } from 'react';
 import { ExpirationPicker } from '@/components/expiration-picker';
@@ -17,13 +18,13 @@ type TokenFormProps = { token?: DeployToken; busy: boolean; onSubmit: (input: To
 
 export function TokenForm({ token, busy, onSubmit }: TokenFormProps) {
   const { t } = useT('common');
-  const [permissions, setPermissions] = useState<TokenPermissions>(token?.permissions ?? {});
+  const [scopes, setScopes] = useState(() => new TokenScopes(token?.permissions));
   const [expiresOn, setExpiresOn] = useState<Date>();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = String(new FormData(event.currentTarget).get('name'));
-    onSubmit({ name, permissions, expiresAt: expiresOn && new Date(expiresOn).setHours(23, 59, 59, 999) });
+    onSubmit({ name, permissions: scopes.toJSON(), expiresAt: expiresOn && new Date(expiresOn).setHours(23, 59, 59, 999) });
   }
 
   return (
@@ -35,31 +36,24 @@ export function TokenForm({ token, busy, onSubmit }: TokenFormProps) {
         </Field>
         <FieldSet disabled={busy}>
           <FieldLegend>{t('settings.permissions')}</FieldLegend>
-          {RESOURCES.map((resource) => (
+          {Object.values(Resource).map((resource) => (
             <div key={resource} className="flex flex-col gap-2">
               <Label>
                 <Switch
                   disabled={busy}
-                  checked={permissions[resource] !== undefined}
-                  onCheckedChange={(checked) =>
-                    setPermissions(({ [resource]: _, ...rest }) => (checked ? { ...rest, [resource]: [...RESOURCE_METHODS[resource]] } : rest))
-                  }
+                  checked={scopes.has(resource)}
+                  onCheckedChange={(checked) => setScopes((current) => current.withResource(resource, checked))}
                 />
                 {t(`settings.resources.${resource}`)}
               </Label>
-              {permissions[resource] && (
+              {scopes.has(resource) && (
                 <div className="flex flex-wrap gap-4 pl-10">
-                  {RESOURCE_METHODS[resource].map((method) => (
+                  {TokenScopes.methodsOf(resource).map((method) => (
                     <Label key={method}>
                       <Checkbox
                         disabled={busy}
-                        checked={permissions[resource]?.includes(method) ?? false}
-                        onCheckedChange={(checked) =>
-                          setPermissions((current) => ({
-                            ...current,
-                            [resource]: checked ? [...(current[resource] ?? []), method] : current[resource]?.filter((value) => value !== method),
-                          }))
-                        }
+                        checked={scopes.allows(resource, method)}
+                        onCheckedChange={(checked) => setScopes((current) => current.withMethod(resource, method, checked))}
                       />
                       {method}
                     </Label>
@@ -75,7 +69,7 @@ export function TokenForm({ token, busy, onSubmit }: TokenFormProps) {
             <ExpirationPicker id="expiresAt" value={expiresOn} onChange={setExpiresOn} disabled={busy} />
           </Field>
         )}
-        <Button type="submit" disabled={busy || !Object.values(permissions).some((methods) => methods.length > 0)}>
+        <Button type="submit" disabled={busy || scopes.isEmpty}>
           {t(token ? 'actions.save' : 'actions.create')}
         </Button>
       </FieldGroup>

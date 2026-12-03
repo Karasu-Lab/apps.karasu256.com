@@ -1,7 +1,9 @@
-import { appDetailSchema, appMetadataSchema, appStatusesSchema, appSummarySchema } from 'contract';
+import { Authentication, HttpMethod, OwnedResource } from 'access';
+import { appDetailSchema, appMetadataSchema, appStatusesSchema, appSummarySchema, createAppSchema } from 'contract';
 import { z } from 'zod';
 import { OwnerOnly } from '../annotations/owner-only';
 import {
+  CreateAppPermission,
   DeleteAppPermission,
   ListAppsPermission,
   PublishAppPermission,
@@ -11,23 +13,27 @@ import {
 } from '../permissions/apps';
 import { execute } from '../permissions/execute';
 import { parse } from '../utils/parse';
-import type { Actor, AppContext, HttpMethod, IRouteHandler } from './types';
+import type { Actor, AppContext, IRouteHandler } from './types';
 
 export class AppsHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ListAppsPermission(), request, actor, context);
   }
 
-  validate(_method: HttpMethod, result: unknown) {
-    return z.array(appSummarySchema).parse(result);
+  async POST(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new CreateAppPermission(), request, actor, { ...context, data: parse(createAppSchema, context.data) });
+  }
+
+  validate(method: HttpMethod, result: unknown) {
+    return method === HttpMethod.POST ? appSummarySchema.parse(result) : z.array(appSummarySchema).parse(result);
   }
 }
 
-@OwnerOnly('app')
+@OwnerOnly(OwnedResource.App)
 export class AppHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ReadAppPermission(), request, actor, context);
@@ -42,13 +48,13 @@ export class AppHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'DELETE' ? z.object({ statuses: appStatusesSchema }).parse(result) : appDetailSchema.parse(result);
+    return method === HttpMethod.DELETE ? z.object({ statuses: appStatusesSchema }).parse(result) : appDetailSchema.parse(result);
   }
 }
 
-@OwnerOnly('app')
+@OwnerOnly(OwnedResource.App)
 export class PublishHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async POST(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new PublishAppPermission(), request, actor, context);
@@ -59,9 +65,9 @@ export class PublishHandler implements IRouteHandler {
   }
 }
 
-@OwnerOnly('app')
+@OwnerOnly(OwnedResource.App)
 export class UnpublishHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async POST(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new UnpublishAppPermission(), request, actor, context);

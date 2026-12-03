@@ -1,5 +1,5 @@
 import { type AppFile, NoDataError, NoPendingIconError, NotFoundError, UploadMismatchError } from 'contract';
-import { isLive } from '../../lib/statuses';
+import { isLive } from 'access';
 import type { App } from '../../repositories/apps';
 import type { Actor, AppContext } from '../../routes/types';
 import type { Services } from '../../utils/create-services';
@@ -43,7 +43,7 @@ export class DeleteFileAction implements IPermissionAction<unknown, unknown> {
     const { apps, fdroid, storage } = services;
     const app = await ownedApp(services, userId, params.id);
     const { key, release } = await fileKey(services, app, params.fileId);
-    const published = app.statuses.includes('PUBLISHED');
+    const published = app.state.isPublished;
     if (release) {
       await apps.markDeleted(release.id);
     } else {
@@ -60,7 +60,7 @@ export class DeleteFileAction implements IPermissionAction<unknown, unknown> {
 export class PrepareIconAction implements IPermissionAction<{ size: number; sha256: string }, unknown> {
   async execute({ userId }: Actor, { params, data, services }: AppContext<{ size: number; sha256: string }>) {
     const app = await ownedApp(services, userId, params.id);
-    if (app.statuses.includes('DELETED')) throw new NoDataError();
+    if (app.state.isDeleted) throw new NoDataError();
     const icon = { key: `apps/${app.id}/${crypto.randomUUID()}.png`, ...data };
     await services.storage.remove([app.pendingIcon?.key ?? null]);
     await services.apps.setPendingIcon(app.id, icon);
@@ -77,7 +77,7 @@ export class CompleteIconAction implements IPermissionAction<unknown, unknown> {
     }
     await replaceIcon(services, app, app.pendingIcon);
     await services.apps.setPendingIcon(app.id, null);
-    if (app.statuses.includes('PUBLISHED')) await services.fdroid.rebuild();
+    if (app.state.isPublished) await services.fdroid.rebuild();
     return detail(services, userId, params.id);
   }
 }

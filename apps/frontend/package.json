@@ -13,6 +13,7 @@
     "@base-ui/react": "^1.9.0",
     "@karasu-lab/ui": "0.1.0-8ae202e",
     "@opennextjs/cloudflare": "^1.20.19",
+    "access": "workspace:*",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

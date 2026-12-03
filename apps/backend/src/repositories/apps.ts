@@ -1,5 +1,5 @@
-import { type AppMetadata, appMetadataSchema, type AppStatus, appStatusesSchema, type Release } from 'contract';
-import { deriveStatuses } from '../lib/statuses';
+import { AppState, type AppStatus } from 'access';
+import { type AppMetadata, appMetadataSchema, appStatusesSchema, type Release } from 'contract';
 
 type FileRef = { key: string; size: number; sha256: string };
 
@@ -8,6 +8,7 @@ export type App = {
   ownerId: string;
   packageName: string;
   statuses: AppStatus[];
+  state: AppState;
   metadata: AppMetadata;
   icon: FileRef | null;
   pendingIcon: FileRef | null;
@@ -24,11 +25,13 @@ function fileRef(key: string | null, size: number | null, sha256: string | null)
 }
 
 function toApp(row: Row): App {
+  const statuses = appStatusesSchema.parse(JSON.parse(row.statuses));
   return {
     id: row.id,
     ownerId: row.owner_id,
     packageName: row.package_name,
-    statuses: appStatusesSchema.parse(JSON.parse(row.statuses)),
+    statuses,
+    state: new AppState(statuses),
     metadata: appMetadataSchema.parse(JSON.parse(row.metadata)),
     icon: fileRef(row.icon_key, row.icon_size, row.icon_sha256),
     pendingIcon: fileRef(row.pending_icon_key, row.pending_icon_size, row.pending_icon_sha256),
@@ -82,7 +85,7 @@ export class AppRepository {
 
   async listPublished(): Promise<App[]> {
     const { results } = await this.db.prepare('SELECT * FROM app ORDER BY package_name').all<Row>();
-    return results.map(toApp).filter((app) => app.statuses.includes('PUBLISHED'));
+    return results.map(toApp).filter((app) => app.state.isPublished);
   }
 
   async create(ownerId: string, packageName: string, metadata: AppMetadata): Promise<App> {
@@ -90,7 +93,7 @@ export class AppRepository {
     const now = Date.now();
     await this.db
       .prepare('INSERT INTO app (id, owner_id, package_name, statuses, metadata, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, ownerId, packageName, JSON.stringify(deriveStatuses([], false)), JSON.stringify(metadata), now, now)
+      .bind(id, ownerId, packageName, JSON.stringify(AppState.derive([], false).statuses), JSON.stringify(metadata), now, now)
       .run();
     return (await this.findOwned(ownerId, id)) as App;
   }
@@ -183,7 +186,7 @@ export class AppRepository {
   }
 
   async refreshStatuses(appId: string, wantsPublic: boolean): Promise<AppStatus[]> {
-    const statuses = deriveStatuses(await this.releases(appId), wantsPublic);
+    const statuses = appStatusesSchema.parse(AppState.derive(await this.releases(appId), wantsPublic).statuses);
     await this.db.prepare('UPDATE app SET statuses = ?, updated_at = ? WHERE id = ?').bind(JSON.stringify(statuses), Date.now(), appId).run();
     return statuses;
   }

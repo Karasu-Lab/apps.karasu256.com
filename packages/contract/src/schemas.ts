@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { METHODS, type Resource, RESOURCE_METHODS, RESOURCES } from './permissions';
+import { HttpMethod, Resource, TokenScopes } from 'access';
 import { appStatusesSchema } from './status';
 
 export const packageNameSchema = z
@@ -74,12 +74,11 @@ export const appMetadataSchema = z.object({
 
 export type AppMetadata = z.infer<typeof appMetadataSchema>;
 
-export const tokenPermissionsSchema = z
-  .partialRecord(z.enum(RESOURCES as [Resource, ...Resource[]]), z.array(z.enum(METHODS)))
-  .refine((permissions) =>
-    RESOURCES.every((resource) => (permissions[resource] ?? []).every((method) => (RESOURCE_METHODS[resource] as readonly string[]).includes(method)))
-  )
-  .refine((permissions) => Object.values(permissions).some((methods) => methods && methods.length > 0));
+const permissionRecord = z.partialRecord(z.enum(Resource), z.array(z.enum(HttpMethod)));
+
+export const tokenPermissionsSchema = permissionRecord
+  .refine((permissions) => new TokenScopes(permissions).isValid)
+  .refine((permissions) => !new TokenScopes(permissions).isEmpty);
 
 export const updateTokenSchema = z.object({
   name: z.string().min(1).max(100),
@@ -99,6 +98,8 @@ export const updateFingerprintSchema = z.object({
 });
 
 export const createFingerprintSchema = updateFingerprintSchema.extend({ packageName: packageNameSchema });
+
+export const createAppSchema = z.object({ packageName: packageNameSchema });
 
 export const appSummarySchema = z.object({
   id: z.string(),
@@ -149,7 +150,7 @@ export const deployTokenSchema = z.object({
   id: z.string(),
   name: z.string(),
   prefix: z.string(),
-  permissions: z.partialRecord(z.enum(RESOURCES as [Resource, ...Resource[]]), z.array(z.enum(METHODS))),
+  permissions: permissionRecord,
   createdAt: z.number(),
   expiresAt: z.number().nullable(),
   revokedAt: z.number().nullable(),

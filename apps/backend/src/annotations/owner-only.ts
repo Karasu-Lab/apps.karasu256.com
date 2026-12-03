@@ -1,29 +1,28 @@
+import { OwnedResource } from 'access';
 import { NotFoundError } from 'contract';
 import type { Actor, AppContext } from '../routes/types';
 import { decorate } from './decorate';
 
-type Resource = 'app' | 'package' | 'release' | 'token' | 'signing';
-
-async function owns(resource: Resource, { userId, grant }: Actor, { params, data, services }: AppContext<unknown>): Promise<boolean> {
+async function owns(resource: OwnedResource, { userId, grant }: Actor, { params, data, services }: AppContext<unknown>): Promise<boolean> {
   switch (resource) {
-    case 'app':
+    case OwnedResource.App:
       return (await services.apps.findOwned(userId, params.id)) !== null;
-    case 'package': {
+    case OwnedResource.Package: {
       const packageName = (data as { packageName?: unknown } | null)?.packageName;
       if (typeof packageName !== 'string') return true;
       const app = await services.apps.findByPackage(packageName);
       return !app || app.ownerId === userId;
     }
-    case 'release':
+    case OwnedResource.Release:
       return (await services.apps.findOwnedRelease(userId, params.id))?.release.tokenId === grant?.id;
-    case 'token':
+    case OwnedResource.Token:
       return (await services.accounts.listTokens(userId)).some((token) => token.id === params.id);
-    case 'signing':
+    case OwnedResource.Signing:
       return (await services.accounts.findSigning(userId, params.packageName)) !== null;
   }
 }
 
-export function OwnerOnly(resource: Resource) {
+export function OwnerOnly(resource: OwnedResource) {
   return decorate(
     (handle) =>
       async function (this: unknown, request, actor, context) {

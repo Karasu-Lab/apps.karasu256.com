@@ -1,3 +1,4 @@
+import { Authentication, HttpMethod, OwnedResource } from 'access';
 import {
   appSigningSchema,
   createFingerprintSchema,
@@ -15,20 +16,20 @@ import {
   CreateTokenPermission,
   DeleteFingerprintPermission,
   DeleteSigningPermission,
-  UpdateFingerprintPermission,
-  UpdateTokenPermission,
   ListSigningPermission,
   ListTokensPermission,
   ReadProfilePermission,
   ReadSigningPermission,
   RevokeTokenPermission,
+  UpdateFingerprintPermission,
+  UpdateTokenPermission,
 } from '../permissions/accounts';
 import { execute } from '../permissions/execute';
 import { parse } from '../utils/parse';
-import type { Actor, AppContext, HttpMethod, IRouteHandler } from './types';
+import type { Actor, AppContext, IRouteHandler } from './types';
 
 export class ProfileHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ReadProfilePermission(), request, actor, context);
@@ -41,7 +42,7 @@ export class ProfileHandler implements IRouteHandler {
 
 @APIKeyUnaccessable()
 export class TokensHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ListTokensPermission(), request, actor, context);
@@ -52,14 +53,16 @@ export class TokensHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'POST' ? z.object({ token: deployTokenSchema, secret: z.string() }).parse(result) : z.array(deployTokenSchema).parse(result);
+    return method === HttpMethod.POST
+      ? z.object({ token: deployTokenSchema, secret: z.string() }).parse(result)
+      : z.array(deployTokenSchema).parse(result);
   }
 }
 
 @APIKeyUnaccessable()
-@OwnerOnly('token')
+@OwnerOnly(OwnedResource.Token)
 export class TokenHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async PUT(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new UpdateTokenPermission(), request, actor, { ...context, data: parse(updateTokenSchema, context.data) });
@@ -70,12 +73,12 @@ export class TokenHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'PUT' ? deployTokenSchema.parse(result) : z.object({ ok: z.literal(true) }).parse(result);
+    return method === HttpMethod.PUT ? deployTokenSchema.parse(result) : z.object({ ok: z.literal(true) }).parse(result);
   }
 }
 
 export class SigningListHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ListSigningPermission(), request, actor, context);
@@ -86,13 +89,13 @@ export class SigningListHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'POST' ? appSigningSchema.parse(result) : z.array(appSigningSchema).parse(result);
+    return method === HttpMethod.POST ? appSigningSchema.parse(result) : z.array(appSigningSchema).parse(result);
   }
 }
 
-@OwnerOnly('signing')
+@OwnerOnly(OwnedResource.Signing)
 export class SigningFingerprintHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async PUT(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new UpdateFingerprintPermission(), request, actor, { ...context, data: parse(updateFingerprintSchema, context.data) });
@@ -107,9 +110,9 @@ export class SigningFingerprintHandler implements IRouteHandler {
   }
 }
 
-@OwnerOnly('signing')
+@OwnerOnly(OwnedResource.Signing)
 export class SigningHandler implements IRouteHandler {
-  readonly authentication = 'session';
+  readonly authentication = Authentication.Session;
 
   async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new ReadSigningPermission(), request, actor, context);
@@ -120,6 +123,6 @@ export class SigningHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'DELETE' ? z.object({ ok: z.literal(true) }).parse(result) : appSigningSchema.parse(result);
+    return method === HttpMethod.DELETE ? z.object({ ok: z.literal(true) }).parse(result) : appSigningSchema.parse(result);
   }
 }

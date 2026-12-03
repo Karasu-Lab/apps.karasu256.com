@@ -1,13 +1,14 @@
+import { Authentication } from 'access';
 import { UnauthorizedError } from 'contract';
 import type { createAuth } from '../lib/auth';
-import type { Actor, Authentication } from '../routes/types';
+import type { Actor } from '../routes/types';
 import type { Services } from './create-services';
 
 export function createAuthenticator(auth: ReturnType<typeof createAuth>, { accounts }: Services) {
   return async (authentication: Authentication, request: Request): Promise<Actor> => {
-    if (authentication === 'none') return { userId: '', grant: null };
+    if (authentication === Authentication.None) return { userId: '', grant: null };
     const secret = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
-    if (authentication === 'session' && !secret) {
+    if (authentication === Authentication.Session && !secret) {
       const session = await auth.api.getSession({ headers: request.headers });
       if (!session) throw new UnauthorizedError();
       return { userId: session.user.id, grant: null };

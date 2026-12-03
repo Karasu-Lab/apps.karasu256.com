@@ -25,6 +25,10 @@ export class CreateDeployAction implements IPermissionAction<DeployInput, unknow
       (await apps.findByPackage(data.packageName)) ??
       (await apps.create(userId, data.packageName, { localized: data.name ? { 'en-US': { name: data.name } } : {} }));
 
+    if (data.name && Object.keys(app.metadata.localized).length === 0) {
+      await apps.setMetadata(app.id, { ...app.metadata, localized: { 'en-US': { name: data.name } } });
+    }
+
     const existing = (await apps.releases(app.id)).find((release) => release.versionCode === data.versionCode);
     if (existing) {
       if (existing.publishedAt !== null || existing.deletedAt !== null) throw new VersionExistsError();
@@ -81,7 +85,7 @@ export class CompleteDeployAction implements IPermissionAction<unknown, unknown>
     }
 
     await apps.markUploaded(release.id);
-    const published = app.statuses.includes('PUBLISHED');
+    const published = app.state.isPublished;
     if (release.icon && !published) await replaceIcon(services, app, release.icon);
     return { appId: app.id, statuses: await apps.refreshStatuses(app.id, published) };
   }
