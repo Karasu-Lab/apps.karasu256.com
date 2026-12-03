@@ -4,5 +4,5 @@ import i18nConfig from './i18n/config';
 export const proxy = createProxy(i18nConfig);
 
 export const config = {
-  matcher: ['/((?!api|fdroid|_next/static|_next/image|favicon.ico|robots.txt).*)'],
+  matcher: ['/((?!api|fdroid/repo/|_next/static|_next/image|favicon.ico|robots.txt).*)'],
 };
