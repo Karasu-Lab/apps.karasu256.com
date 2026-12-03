@@ -1,8 +1,8 @@
-import { type AppSigning, decodeMethods, type DeployToken, type Profile } from 'contract';
+import type { AppSigning, DeployToken, Profile, TokenPermissions } from 'contract';
 
 type Row = Record<string, any>;
 
-export type TokenGrant = { id: string; userId: string; permissions: number };
+export type TokenGrant = { id: string; userId: string; permissions: TokenPermissions };
 
 async function sha256Hex(value: string): Promise<string> {
   return Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))).toString('hex');
@@ -13,7 +13,7 @@ function toToken(row: Row): DeployToken {
     id: row.id,
     name: row.name,
     prefix: row.prefix,
-    methods: decodeMethods(row.permissions),
+    permissions: JSON.parse(row.scopes),
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     revokedAt: row.revoked_at,
@@ -43,15 +43,13 @@ export class AccountRepository {
     return row ? { id: row.user_id, name: row.name, email: row.email, image: row.image } : null;
   }
 
-  async createToken(userId: string, name: string, permissions: number, expiresAt: number | null) {
+  async createToken(userId: string, name: string, permissions: TokenPermissions, expiresAt: number | null) {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const secret = `dt_${Buffer.from(bytes).toString('base64url')}`;
     const id = crypto.randomUUID();
     await this.db
-      .prepare(
-        'INSERT INTO deploy_token (id, user_id, name, token_hash, prefix, permissions, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-      )
-      .bind(id, userId, name, await sha256Hex(secret), secret.slice(0, 8), permissions, Date.now(), expiresAt)
+      .prepare('INSERT INTO deploy_token (id, user_id, name, token_hash, prefix, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, userId, name, await sha256Hex(secret), secret.slice(0, 8), JSON.stringify(permissions), Date.now(), expiresAt)
       .run();
     const row = await this.db.prepare('SELECT * FROM deploy_token WHERE id = ?').bind(id).first<Row>();
     return { token: toToken(row as Row), secret };
@@ -60,6 +58,14 @@ export class AccountRepository {
   async listTokens(userId: string): Promise<DeployToken[]> {
     const { results } = await this.db.prepare('SELECT * FROM deploy_token WHERE user_id = ? ORDER BY created_at DESC').bind(userId).all<Row>();
     return results.map(toToken);
+  }
+
+  async updateToken(userId: string, id: string, name: string, permissions: TokenPermissions): Promise<DeployToken | null> {
+    await this.db
+      .prepare('UPDATE deploy_token SET name = ?, scopes = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL')
+      .bind(name, JSON.stringify(permissions), id, userId)
+      .run();
+    return (await this.listTokens(userId)).find((token) => token.id === id) ?? null;
   }
 
   async revokeToken(userId: string, id: string): Promise<boolean> {
@@ -78,7 +84,7 @@ export class AccountRepository {
       .first<Row>();
     if (!row) return null;
     await this.db.prepare('UPDATE deploy_token SET last_used_at = ? WHERE id = ?').bind(now, row.id).run();
-    return { id: row.id, userId: row.user_id, permissions: row.permissions };
+    return { id: row.id, userId: row.user_id, permissions: JSON.parse(row.scopes) };
   }
 
   async listSigning(userId: string): Promise<AppSigning[]> {

@@ -217,7 +217,7 @@ export function deployBody(versionCode: number, apk = bytes(`apk-${versionCode}`
 
 export async function onboard(harness: Harness, sub: string, packageName = PACKAGE) {
   const cookie = await harness.signIn(sub);
-  const { secret, token } = await harness.json('/api/tokens', { method: 'POST', cookie, body: { name: 'ci', methods: ['POST'] } });
+  const { secret, token } = await harness.json('/api/tokens', { method: 'POST', cookie, body: { name: 'ci', permissions: { deploy: ['POST'] } } });
   await harness.json('/api/signing', { method: 'POST', cookie, body: { packageName, ...SIGNER } });
   return { cookie, secret: secret as string, tokenId: token.id as string };
 }

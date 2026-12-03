@@ -1,5 +1,6 @@
 import schema from '../../migrations/0001_init.sql?raw';
 import signingList from '../../migrations/0003_signing_list.sql?raw';
+import tokenScopes from '../../migrations/0004_token_scopes.sql?raw';
 import { appSigning } from '../migrations/0002-app-signing';
 
 export async function migrate(db: D1Database): Promise<void> {
@@ -17,6 +18,7 @@ export async function migrate(db: D1Database): Promise<void> {
     { name: '0001_init', statements: fromSql(schema) },
     { name: '0002_app_signing', statements: () => appSigning(db) },
     { name: '0003_signing_list', statements: fromSql(signingList) },
+    { name: '0004_token_scopes', statements: fromSql(tokenScopes) },
   ]) {
     if (applied.has(name)) continue;
     await db.batch([db.prepare('INSERT INTO schema_migration (name, applied_at) VALUES (?, ?)').bind(name, Date.now()), ...(await statements())]);

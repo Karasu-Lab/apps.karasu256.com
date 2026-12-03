@@ -78,7 +78,11 @@ describe('authorization', () => {
 
   it('requires the same token to complete a deployment', async () => {
     const pending = await harness.json('/api/deploy', { method: 'POST', token: alice.secret, body: deployBody(2) });
-    const other = await harness.json('/api/tokens', { method: 'POST', cookie: alice.cookie, body: { name: 'other', methods: ['POST'] } });
+    const other = await harness.json('/api/tokens', {
+      method: 'POST',
+      cookie: alice.cookie,
+      body: { name: 'other', permissions: { deploy: ['POST'] } },
+    });
     const response = await harness.request(`/api/deploy/${pending.deployId}/complete`, { method: 'POST', token: other.secret });
     expect(response.status).toBe(404);
   });
@@ -87,7 +91,7 @@ describe('authorization', () => {
     const before = await snapshot();
     for (const [method, path, body] of resourceRequests()) {
       expect((await harness.request(path, { method, body })).status, `${method} ${path}`).toBe(401);
-      expect((await harness.request(path, { method, body, token: alice.secret })).status).toBe(401);
+      expect((await harness.request(path, { method, body, token: alice.secret })).status).toBe(403);
     }
     expect((await harness.request('/api/deploy', { method: 'POST', body: deployBody(2) })).status).toBe(401);
     expect((await harness.request('/api/deploy', { method: 'POST', token: 'dt_invalid', body: deployBody(2) })).status).toBe(401);
@@ -116,7 +120,11 @@ describe('authorization', () => {
   });
 
   it('requires the permission bit of the request method', async () => {
-    const readOnly = await harness.json('/api/tokens', { method: 'POST', cookie: alice.cookie, body: { name: 'read', methods: ['GET'] } });
+    const readOnly = await harness.json('/api/tokens', {
+      method: 'POST',
+      cookie: alice.cookie,
+      body: { name: 'read', permissions: { apps: ['GET'] } },
+    });
     const response = await harness.request('/api/deploy', { method: 'POST', token: readOnly.secret, body: deployBody(2) });
     expect(response.status).toBe(403);
   });

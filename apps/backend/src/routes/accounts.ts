@@ -1,4 +1,12 @@
-import { appSigningSchema, createFingerprintSchema, createTokenSchema, deployTokenSchema, profileSchema, updateFingerprintSchema } from 'contract';
+import {
+  appSigningSchema,
+  createFingerprintSchema,
+  createTokenSchema,
+  deployTokenSchema,
+  profileSchema,
+  updateFingerprintSchema,
+  updateTokenSchema,
+} from 'contract';
 import { z } from 'zod';
 import { OwnerOnly } from '../annotations/owner-only';
 import {
@@ -7,6 +15,7 @@ import {
   DeleteFingerprintPermission,
   DeleteSigningPermission,
   UpdateFingerprintPermission,
+  UpdateTokenPermission,
   ListSigningPermission,
   ListTokensPermission,
   ReadProfilePermission,
@@ -49,12 +58,16 @@ export class TokensHandler implements IRouteHandler {
 export class TokenHandler implements IRouteHandler {
   readonly authentication = 'session';
 
+  async PUT(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new UpdateTokenPermission(), request, actor, { ...context, data: parse(updateTokenSchema, context.data) });
+  }
+
   async DELETE(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new RevokeTokenPermission(), request, actor, context);
   }
 
-  validate(_method: HttpMethod, result: unknown) {
-    return z.object({ ok: z.literal(true) }).parse(result);
+  validate(method: HttpMethod, result: unknown) {
+    return method === 'PUT' ? deployTokenSchema.parse(result) : z.object({ ok: z.literal(true) }).parse(result);
   }
 }
 
