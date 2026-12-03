@@ -1,13 +1,22 @@
 'use client';
 
-import type { TokenPermissions } from 'contract';
+import type { TokenPermissions } from 'access';
 import { useT } from 'next-i18next/client';
 import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { readReply } from '@/lib/reply';
 import { useFingerprint, useFingerprints, useTokens } from '@/providers/resources';
-import { addFingerprint, createToken, removeFingerprint, removeSigning, revokeToken, updateFingerprint, updateToken } from '@/server/actions';
+import {
+  addFingerprint,
+  createApp,
+  createToken,
+  removeFingerprint,
+  removeSigning,
+  revokeToken,
+  updateFingerprint,
+  updateToken,
+} from '@/server/actions';
 
 export function useTokenActions() {
   const { data: tokens, busy, mutate } = useTokens();
@@ -38,7 +47,11 @@ export function useFingerprintRegistration(mutate: (action: () => Promise<unknow
     const element = event.currentTarget;
     const form = new FormData(element);
     const input = { packageName: String(form.get('packageName')), sha1: String(form.get('sha1')), sha256: String(form.get('sha256')) };
-    if (!(await mutate(async () => readReply(await addFingerprint(input), z.unknown())))) return false;
+    const registered = await mutate(async () => {
+      readReply(await addFingerprint(input), z.unknown());
+      readReply(await createApp(input.packageName), z.unknown());
+    });
+    if (!registered) return false;
     element.reset();
     toast.success(t('saved'));
     return true;

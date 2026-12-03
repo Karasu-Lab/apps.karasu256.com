@@ -1,6 +1,6 @@
+import { isLive } from 'access';
 import { IndexBusyError } from 'contract';
 import type { Config } from '../config/env';
-import { isLive } from '../lib/statuses';
 import type { Storage } from '../lib/storage';
 import type { AppRepository } from '../repositories/apps';
 import { buildEntry, buildIndex, type PublishedApp } from './index-v2';

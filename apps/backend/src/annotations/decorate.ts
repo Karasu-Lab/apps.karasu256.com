@@ -1,3 +1,4 @@
+import { HttpMethod } from 'access';
 import type { Handle } from '../routes/types';
 
 export function decorate(wrap: (handle: Handle) => Handle) {
@@ -7,7 +8,7 @@ export function decorate(wrap: (handle: Handle) => Handle) {
       return;
     }
     const { prototype } = target as { prototype: object };
-    for (const method of ['GET', 'PUT', 'PATCH', 'POST', 'DELETE']) {
+    for (const method of Object.values(HttpMethod)) {
       const handle: Handle | undefined = Reflect.get(prototype, method);
       if (handle) Reflect.set(prototype, method, wrap(handle));
     }

@@ -1,6 +1,7 @@
 'use server';
 
-import type { AppMetadata, TokenPermissions } from 'contract';
+import type { TokenPermissions } from 'access';
+import type { AppMetadata } from 'contract';
 import type { Reply } from '@/lib/reply';
 import { callApi } from './api';
 
@@ -12,6 +13,10 @@ export async function loadProfile() {
 
 export async function loadApps() {
   return callApi('/api/apps');
+}
+
+export async function createApp(packageName: string) {
+  return callApi('/api/apps', { method: 'POST', body: { packageName } });
 }
 
 export async function loadApp(id: string) {

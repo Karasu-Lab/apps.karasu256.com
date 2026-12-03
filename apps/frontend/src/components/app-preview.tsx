@@ -1,5 +1,6 @@
 'use client';
 
+import { AppState, isLive } from 'access';
 import { useRouter } from 'next/navigation';
 import { useT } from 'next-i18next/client';
 import { LinkButton } from '@/components/link-button';
@@ -15,7 +16,7 @@ export function AppPreview({ id }: { id: string }) {
   const router = useRouter();
   const { data: app, busy, publish } = useAppPreviewActions(id);
   const text = app?.metadata.localized[i18n.language === 'ja' ? 'ja' : 'en-US'] ?? app?.metadata.localized['en-US'];
-  const releases = app?.releases.filter((release) => release.uploadedAt !== null && release.deletedAt === null);
+  const releases = app?.releases.filter(isLive);
 
   return (
     <>
@@ -23,7 +24,7 @@ export function AppPreview({ id }: { id: string }) {
         <LinkButton href={app && `/drafts/${id}/edit`}>{t('actions.edit')}</LinkButton>
         <Button
           size="sm"
-          disabled={busy || !app?.statuses.includes('DRAFT')}
+          disabled={busy || !app || !new AppState(app.statuses).isDraft}
           onClick={async () => {
             if (await publish()) router.push('/published');
           }}

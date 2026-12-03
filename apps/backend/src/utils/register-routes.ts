@@ -1,3 +1,4 @@
+import { HttpMethod } from 'access';
 import type { Elysia } from 'elysia';
 import type { IRouteHandler } from '../routes/types';
 import type { createAuthenticator } from './authenticate';
@@ -11,17 +12,17 @@ export function registerRoutes(
 ) {
   for (const [path, handler] of routes) {
     const handle =
-      (method: 'GET' | 'PUT' | 'PATCH' | 'POST' | 'DELETE') =>
+      (method: HttpMethod) =>
       async ({ request, params, body }: { request: Request; params: Record<string, string>; body: unknown }) => {
         const actor = await authenticate(handler.authentication, request);
         return handler.validate(method, await handler[method]!(request, actor, { params, data: body, services }));
       };
 
     if (path.endsWith('/*')) {
-      elysia.all(path, handle('GET') as any, { parse: 'none' });
+      elysia.all(path, handle(HttpMethod.GET) as any, { parse: 'none' });
       continue;
     }
-    for (const method of ['GET', 'PUT', 'PATCH', 'POST', 'DELETE'] as const) {
+    for (const method of Object.values(HttpMethod)) {
       if (handler[method]) elysia.route(method, path, handle(method) as any);
     }
   }

@@ -1,3 +1,4 @@
+import { Authentication, type HttpMethod, OwnedResource } from 'access';
 import { appStatusesSchema, deployRequestSchema, UnsupportedAppBundleError } from 'contract';
 import { z } from 'zod';
 import { OwnerOnly } from '../annotations/owner-only';
@@ -5,11 +6,11 @@ import { CompleteDeployPermission, CreateDeployPermission } from '../permissions
 import { execute } from '../permissions/execute';
 import { isAppBundle } from '../utils/is-app-bundle';
 import { parse } from '../utils/parse';
-import type { Actor, AppContext, HttpMethod, IRouteHandler } from './types';
+import type { Actor, AppContext, IRouteHandler } from './types';
 
-@OwnerOnly('package')
+@OwnerOnly(OwnedResource.Package)
 export class DeployHandler implements IRouteHandler {
-  readonly authentication = 'token';
+  readonly authentication = Authentication.Token;
 
   async POST(request: Request, actor: Actor, context: AppContext<unknown>) {
     if (isAppBundle(context.data)) throw new UnsupportedAppBundleError();
@@ -22,9 +23,9 @@ export class DeployHandler implements IRouteHandler {
   }
 }
 
-@OwnerOnly('release')
+@OwnerOnly(OwnedResource.Release)
 export class DeployCompletionHandler implements IRouteHandler {
-  readonly authentication = 'token';
+  readonly authentication = Authentication.Token;
 
   async POST(request: Request, actor: Actor, context: AppContext<unknown>) {
     return execute(new CompleteDeployPermission(), request, actor, context);

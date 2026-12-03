@@ -34,5 +34,5 @@ export async function discard({ apps, storage }: Services, app: App, release: St
   await apps.removeRelease(release.id);
   const iconInUse = release.icon !== null && release.icon.key === app.icon?.key;
   await storage.remove([release.apkKey, iconInUse ? null : (release.icon?.key ?? null)]);
-  await apps.refreshStatuses(app.id, app.statuses.includes('PUBLISHED'));
+  await apps.refreshStatuses(app.id, app.state.isPublished);
 }

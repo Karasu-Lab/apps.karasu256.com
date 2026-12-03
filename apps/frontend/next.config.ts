@@ -5,7 +5,7 @@ import type { NextConfig } from 'next';
 if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev({ environment: 'local' });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['contract', '@karasu-lab/ui'],
+  transpilePackages: ['access', 'contract', '@karasu-lab/ui'],
   turbopack: {},
 };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { AppState } from 'access';
 import { useT } from 'next-i18next/client';
 import { AppList } from '@/components/app-list';
 import { ConfirmDelete } from '@/components/confirm-delete';
@@ -14,14 +15,14 @@ export function PublishedApps() {
   if (failed) return null;
   return (
     <AppList
-      apps={data?.filter((app) => app.statuses.includes('PUBLISHED') || app.statuses.join() === 'PRIVATE')}
+      apps={data?.filter((app) => new AppState(app.statuses).isListedAsPublished)}
       emptyLabel={t('published.empty')}
       actions={(app) => (
         <>
           <Label>
             <Switch
               disabled={busy}
-              checked={app?.statuses.includes('PUBLISHED') ?? false}
+              checked={app !== undefined && new AppState(app.statuses).isPublished}
               onCheckedChange={(checked) => app && void setPublished(app.id, checked)}
             />
             {t('app.visibility')}
