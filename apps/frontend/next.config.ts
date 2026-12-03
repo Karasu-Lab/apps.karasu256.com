@@ -6,6 +6,7 @@ if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev({ envir
 
 const nextConfig: NextConfig = {
   transpilePackages: ['contract', '@karasu-lab/ui'],
+  turbopack: {},
 };
 
 export default withUi(nextConfig);
