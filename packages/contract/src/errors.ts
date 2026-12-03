@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Append new kinds at the end: the number is part of the error code sent to clients.
 export enum ErrorKind {
   UNAUTHORIZED,
   INVALID_ORIGIN,
