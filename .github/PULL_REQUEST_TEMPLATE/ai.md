@@ -8,7 +8,7 @@ hand.
 
 - Use exactly two sections, in this order: `## Summary` and `## Check List`.
   Do not add, rename, or reorder sections.
-- `## Summary` is 2-4 bullet points. Focus on *why* the change was made, not
+- `## Summary` is 2-4 bullet points. Focus on _why_ the change was made, not
   a line-by-line restatement of the diff.
 - `## Check List` is a checklist (`- [ ]` / `- [x]`) of what was actually
   verified, or what still needs verification. Use `[x]` only for checks that
