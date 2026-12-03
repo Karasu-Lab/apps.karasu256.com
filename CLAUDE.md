@@ -4,6 +4,8 @@
 
 - Do not create commits, push, or open pull requests unless explicitly instructed.
 - Do not report why a commit, push, or pull request was not created.
+- Report the result of a type check only when it fails.
+- Report only what was changed. Do not add unnecessary reporting.
 
 ## Error rules
 
