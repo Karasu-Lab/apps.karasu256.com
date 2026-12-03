@@ -1,15 +1,25 @@
 import { createApp, createServices } from './app';
 import { parseEnv } from './config/env';
+import { migrate } from './lib/migrate';
 
 type Bindings = Record<string, unknown> & { DB: D1Database; BUCKET: R2Bucket };
 
-const dependencies = (env: Bindings) => ({ config: parseEnv(env), db: env.DB, bucket: env.BUCKET });
+let migration: Promise<void> | undefined;
+
+async function dependencies(env: Bindings) {
+  migration ??= migrate(env.DB).catch((error) => {
+    migration = undefined;
+    throw error;
+  });
+  await migration;
+  return { config: parseEnv(env), db: env.DB, bucket: env.BUCKET };
+}
 
 export default {
-  fetch(request: Request, env: Bindings) {
-    return createApp(dependencies(env))(request);
+  async fetch(request: Request, env: Bindings) {
+    return createApp(await dependencies(env))(request);
   },
   async scheduled(_controller: ScheduledController, env: Bindings) {
-    await createServices(dependencies(env)).apps.cleanup();
+    await createServices(await dependencies(env)).apps.cleanup();
   },
 } satisfies ExportedHandler<Bindings>;

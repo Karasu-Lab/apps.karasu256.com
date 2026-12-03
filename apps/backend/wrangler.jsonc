@@ -9,9 +9,7 @@
   "observability": { "enabled": true },
   "routes": [{ "pattern": "api-apps.karasu256.com", "custom_domain": true }],
   "triggers": { "crons": ["17 * * * *"] },
-  "d1_databases": [
-    { "binding": "DB", "database_name": "apps", "database_id": "61330166-da97-4eee-87ee-7a8a8277121a", "migrations_dir": "migrations" },
-  ],
+  "d1_databases": [{ "binding": "DB", "database_name": "apps", "database_id": "61330166-da97-4eee-87ee-7a8a8277121a" }],
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "apps" }],
   "vars": {
     "APP_ENV": "production",
@@ -28,9 +26,7 @@
       "name": "dev-api-apps-karasu256-com",
       "routes": [{ "pattern": "dev-api-apps.karasu256.com", "custom_domain": true }],
       "triggers": { "crons": ["17 * * * *"] },
-      "d1_databases": [
-        { "binding": "DB", "database_name": "dev-apps", "database_id": "f8b46a74-a0b4-4ff7-b9b3-d9255fb5accb", "migrations_dir": "migrations" },
-      ],
+      "d1_databases": [{ "binding": "DB", "database_name": "dev-apps", "database_id": "f8b46a74-a0b4-4ff7-b9b3-d9255fb5accb" }],
       "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "dev-apps" }],
       "vars": {
         "APP_ENV": "preview",
@@ -44,9 +40,7 @@
       },
     },
     "local": {
-      "d1_databases": [
-        { "binding": "DB", "database_name": "local-apps", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" },
-      ],
+      "d1_databases": [{ "binding": "DB", "database_name": "local-apps", "database_id": "00000000-0000-0000-0000-000000000000" }],
       "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "local-apps", "remote": true }],
       "vars": {
         "APP_ENV": "local",

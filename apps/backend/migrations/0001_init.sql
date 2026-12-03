@@ -1,4 +1,4 @@
-CREATE TABLE "user" (
+CREATE TABLE IF NOT EXISTS "user" (
   "id" TEXT PRIMARY KEY NOT NULL,
   "name" TEXT NOT NULL,
   "email" TEXT NOT NULL UNIQUE,
@@ -8,7 +8,7 @@ CREATE TABLE "user" (
   "updatedAt" TEXT NOT NULL
 );
 
-CREATE TABLE "session" (
+CREATE TABLE IF NOT EXISTS "session" (
   "id" TEXT PRIMARY KEY NOT NULL,
   "expiresAt" TEXT NOT NULL,
   "token" TEXT NOT NULL UNIQUE,
@@ -19,7 +19,7 @@ CREATE TABLE "session" (
   "userId" TEXT NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE
 );
 
-CREATE TABLE "account" (
+CREATE TABLE IF NOT EXISTS "account" (
   "id" TEXT PRIMARY KEY NOT NULL,
   "accountId" TEXT NOT NULL,
   "providerId" TEXT NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE "account" (
   "updatedAt" TEXT NOT NULL
 );
 
-CREATE TABLE "verification" (
+CREATE TABLE IF NOT EXISTS "verification" (
   "id" TEXT PRIMARY KEY NOT NULL,
   "identifier" TEXT NOT NULL,
   "value" TEXT NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE "verification" (
   "updatedAt" TEXT NOT NULL
 );
 
-CREATE TABLE profile (
+CREATE TABLE IF NOT EXISTS profile (
   user_id TEXT PRIMARY KEY NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
@@ -52,7 +52,7 @@ CREATE TABLE profile (
   updated_at INTEGER NOT NULL
 );
 
-CREATE TABLE deploy_token (
+CREATE TABLE IF NOT EXISTS deploy_token (
   id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL,
   name TEXT NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE deploy_token (
   last_used_at INTEGER
 );
 
-CREATE TABLE app (
+CREATE TABLE IF NOT EXISTS app (
   id TEXT PRIMARY KEY NOT NULL,
   owner_id TEXT NOT NULL,
   package_name TEXT NOT NULL UNIQUE,
@@ -81,7 +81,7 @@ CREATE TABLE app (
   updated_at INTEGER NOT NULL
 );
 
-CREATE TABLE signing_fingerprint (
+CREATE TABLE IF NOT EXISTS signing_fingerprint (
   id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL,
   package_name TEXT NOT NULL,
@@ -90,7 +90,7 @@ CREATE TABLE signing_fingerprint (
   UNIQUE (user_id, package_name, sha256)
 );
 
-CREATE TABLE release (
+CREATE TABLE IF NOT EXISTS release (
   id TEXT PRIMARY KEY NOT NULL,
   app_id TEXT NOT NULL REFERENCES app (id),
   token_id TEXT NOT NULL,
@@ -116,7 +116,7 @@ CREATE TABLE release (
   UNIQUE (app_id, version_code)
 );
 
-CREATE TABLE repo_state (
+CREATE TABLE IF NOT EXISTS repo_state (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   generation INTEGER NOT NULL,
   prefix TEXT,
@@ -124,4 +124,4 @@ CREATE TABLE repo_state (
   timestamp INTEGER NOT NULL
 );
 
-INSERT INTO repo_state (id, generation, prefix, previous_prefix, timestamp) VALUES (1, 0, NULL, NULL, 0);
+INSERT OR IGNORE INTO repo_state (id, generation, prefix, previous_prefix, timestamp) VALUES (1, 0, NULL, NULL, 0);
