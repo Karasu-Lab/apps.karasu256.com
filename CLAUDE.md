@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+## Rules
+
+- Do not create commits, push, or open pull requests unless explicitly instructed.
+- Do not report why a commit, push, or pull request was not created.
+
 ## Error rules
 
 Errors are defined in `packages/contract/src/errors.ts`.
