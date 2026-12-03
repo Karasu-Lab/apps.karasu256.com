@@ -3,7 +3,7 @@
 import { useT } from 'next-i18next/client';
 import { FingerprintMenu } from '@/components/fingerprint-menu';
 import { RegisterFingerprintDialog } from '@/components/register-fingerprint-dialog';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMobile } from '@/hooks/use-mobile';
@@ -25,6 +25,10 @@ export function AppRegistrationInfo() {
       <Card>
         <CardHeader>
           <CardTitle>{signing.packageName}</CardTitle>
+          <CardDescription>
+            {t('registeredApps.latestVersion')}:{' '}
+            {signing.latestVersion ? `${signing.latestVersion.versionName} (${signing.latestVersion.versionCode})` : t('registeredApps.noVersion')}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {signing.fingerprints.length === 0 && <p className="text-sm text-muted-foreground">{t('registeredApps.noFingerprints')}</p>}

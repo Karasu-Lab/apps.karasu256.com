@@ -20,6 +20,7 @@ export class CreateDeployAction implements IPermissionAction<DeployInput, unknow
     const fingerprints = (await accounts.findSigning(userId, data.packageName))?.fingerprints ?? [];
     if (fingerprints.length === 0) throw new SigningNotRegisteredError();
     if (!fingerprints.some(({ sha1, sha256 }) => sha1 === data.signer.sha1 && sha256 === data.signer.sha256)) throw new SigningMismatchError();
+    if (await accounts.hasVersion(userId, data.packageName, data.versionCode)) throw new VersionExistsError();
 
     const app =
       (await apps.findByPackage(data.packageName)) ??
@@ -85,6 +86,7 @@ export class CompleteDeployAction implements IPermissionAction<unknown, unknown>
     }
 
     await apps.markUploaded(release.id);
+    await services.accounts.recordVersion(userId, app.packageName, release);
     const published = app.state.isPublished;
     if (release.icon && !published) await replaceIcon(services, app, release.icon);
     return { appId: app.id, statuses: await apps.refreshStatuses(app.id, published) };

@@ -8,7 +8,9 @@
     "title": "Apps",
     "empty": "No apps are registered yet.",
     "register": "Register fingerprint",
-    "noFingerprints": "No fingerprints yet."
+    "noFingerprints": "No fingerprints yet.",
+    "latestVersion": "Latest version",
+    "noVersion": "None"
   },
   "signIn": { "title": "Sign in required", "description": "Sign in to manage your apps.", "action": "Sign in with Karasu Lab" },
   "actions": {
