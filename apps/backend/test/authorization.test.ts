@@ -1,3 +1,4 @@
+import { ErrorCode } from 'contract';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bytes, createHarness, deployBody, type Harness, onboard, PACKAGE, sha256, SIGNER, upload } from './fakes';
 
@@ -127,9 +128,9 @@ describe('authorization', () => {
     expect((await send({ ...deployBody(2), aab: {} })).status).toBe(415);
 
     const unknownSigner = await send({ ...deployBody(2), signer: { ...SIGNER, sha256: 'd'.repeat(64) } });
-    expect([unknownSigner.status, ((await unknownSigner.json()) as any).error]).toEqual([409, 'signing_mismatch']);
+    expect([unknownSigner.status, ((await unknownSigner.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_MISMATCH]);
     const unregistered = await send(deployBody(2, bytes('apk-2'), 'com.example.other'));
-    expect([unregistered.status, ((await unregistered.json()) as any).error]).toEqual([409, 'signing_not_registered']);
+    expect([unregistered.status, ((await unregistered.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_NOT_REGISTERED]);
 
     const deployed = (await (await send(deployBody(2))).json()) as any;
     const tampered = await harness.storage.fetch(deployed.uploads.apk.url, {

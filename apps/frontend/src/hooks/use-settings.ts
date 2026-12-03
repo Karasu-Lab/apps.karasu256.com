@@ -3,6 +3,7 @@
 import { METHODS } from 'contract';
 import { type FormEvent, useState } from 'react';
 import { z } from 'zod';
+import { readReply } from '@/lib/reply';
 import { useFingerprints, useTokens } from '@/providers/resources';
 import { addFingerprint, createToken, removeFingerprint, revokeToken } from '@/server/actions';
 
@@ -19,10 +20,8 @@ export function useTokenActions() {
       methods: METHODS.filter((method) => form.get(method) !== null),
       expiresInDays: Number(form.get('expiresInDays')) || undefined,
     };
-    const result = await mutate(() => createToken(input), z.object({ secret: z.string() }));
-    if (!result.success) return;
-    setSecret(result.data.body.secret);
-    element.reset();
+    const succeeded = await mutate(async () => setSecret(readReply(await createToken(input), z.object({ secret: z.string() })).secret));
+    if (succeeded) element.reset();
   }
 
   return {
@@ -31,7 +30,7 @@ export function useTokenActions() {
     secret,
     create,
     dismissSecret: () => setSecret(undefined),
-    revoke: (id: string) => mutate(() => revokeToken(id)),
+    revoke: (id: string) => mutate(async () => readReply(await revokeToken(id), z.unknown())),
   };
 }
 
@@ -43,8 +42,10 @@ export function useFingerprintActions() {
     const element = event.currentTarget;
     const form = new FormData(element);
     const input = { packageName: String(form.get('packageName')), sha1: String(form.get('sha1')), sha256: String(form.get('sha256')) };
-    if ((await mutate(() => addFingerprint(input))).success) element.reset();
+    if (await mutate(async () => readReply(await addFingerprint(input), z.unknown()))) element.reset();
   }
 
-  return { fingerprints, busy, register, remove: (id: string) => mutate(() => removeFingerprint(id)) };
+  const remove = (id: string) => mutate(async () => readReply(await removeFingerprint(id), z.unknown()));
+
+  return { fingerprints, busy, register, remove };
 }

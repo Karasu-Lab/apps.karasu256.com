@@ -8,13 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { useApp } from '@/providers/resources';
-import { setVisibility } from '@/server/actions';
+import { useAppPreviewActions } from '@/hooks/use-apps';
 
 export function AppPreview({ id }: { id: string }) {
   const { t, i18n } = useT('common');
   const router = useRouter();
-  const { data: app, busy, mutate } = useApp();
+  const { data: app, busy, publish } = useAppPreviewActions(id);
   const text = app?.metadata.localized[i18n.language === 'ja' ? 'ja' : 'en-US'] ?? app?.metadata.localized['en-US'];
   const releases = app?.releases.filter((release) => release.uploadedAt !== null && release.deletedAt === null);
 
@@ -26,7 +25,7 @@ export function AppPreview({ id }: { id: string }) {
           size="sm"
           disabled={busy || !app?.statuses.includes('DRAFT')}
           onClick={async () => {
-            if ((await mutate(() => setVisibility(id, true))).success) router.push('/published');
+            if (await publish()) router.push('/published');
           }}
         >
           {t('actions.publish')}

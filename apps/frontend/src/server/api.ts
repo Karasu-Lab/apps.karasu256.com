@@ -1,11 +1,11 @@
+import { AppError, ErrorCode, errorBodySchema } from 'contract';
 import { headers } from 'next/headers';
 import { apiBinding, parseEnv } from '@/config/env';
-import { type Reply, thrownReply } from '@/lib/reply';
+import type { Reply } from '@/lib/reply';
 
 export async function callApi(path: string, { method = 'GET', body }: { method?: string; body?: unknown } = {}): Promise<Reply> {
-  const request = `${method} ${path}`;
+  const incoming = await headers();
   try {
-    const incoming = await headers();
     const forwarded = new Headers(body === undefined ? {} : { 'content-type': 'application/json' });
     for (const name of ['cookie', 'origin', 'cf-ray']) {
       const value = incoming.get(name);
@@ -18,11 +18,13 @@ export async function callApi(path: string, { method = 'GET', body }: { method?:
         body: body === undefined ? undefined : JSON.stringify(body),
       })
     );
-    const text = await response.text();
-    if (!response.ok) console.warn({ request, status: response.status, response: text });
-    const json = response.headers.get('content-type')?.includes('application/json');
-    return { request, status: response.status, body: json ? JSON.parse(text) : text };
+    const json = await response.json();
+    if (!response.ok) throw new AppError(errorBodySchema.safeParse(json).data?.error ?? ErrorCode.INTERNAL, { cause: json });
+    return { status: response.status, body: json };
   } catch (error) {
-    return thrownReply(request, error);
+    const failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
+    if (failure.status >= 500) console.error({ method, path }, failure);
+    else console.warn({ method, path }, failure);
+    return { status: failure.status, body: { error: failure.code } };
   }
 }

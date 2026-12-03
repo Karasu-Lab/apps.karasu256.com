@@ -1,10 +1,12 @@
 import {
   allowsMethod,
+  AppError,
   appMetadataSchema,
   createFingerprintSchema,
   createTokenSchema,
   deployRequestSchema,
   encodeMethods,
+  ErrorCode,
   iconUploadSchema,
 } from 'contract';
 import { Elysia } from 'elysia';
@@ -13,7 +15,6 @@ import type { Config } from './config/env';
 import { FdroidRepository, REPO_PATH } from './fdroid/repository';
 import { serveRepoFile } from './fdroid/serve';
 import { createAuth } from './lib/auth';
-import { forbidden, HttpError, notFound, unauthorized } from './lib/errors';
 import { type Bucket, Storage } from './lib/storage';
 import { AccountRepository, type TokenGrant } from './repositories/accounts';
 import { AppRepository } from './repositories/apps';
@@ -29,28 +30,16 @@ export type Dependencies = {
 function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
-  throw new HttpError(
-    422,
-    'invalid_request',
-    result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
-  );
+  throw new AppError(ErrorCode.INVALID_REQUEST, { cause: result.error });
 }
 
-function errorResponse(request: Request, error: unknown, code: string | number): Response {
-  const requestId = request.headers.get('cf-ray') ?? crypto.randomUUID();
-  const known =
-    error instanceof HttpError
-      ? { status: error.status, error: error.code, details: error.details }
-      : code === 'NOT_FOUND'
-        ? { status: 404, error: 'not_found' }
-        : code === 'PARSE'
-          ? { status: 400, error: 'invalid_request', details: String(error) }
-          : { status: 500, error: 'internal_error' };
-  const { status, ...body } = known;
-  const entry = { requestId, method: request.method, path: new URL(request.url).pathname, status, ...body };
-  if (status >= 500) console.error(entry, error);
-  else console.warn(entry, error);
-  return Response.json({ ...body, requestId }, { status });
+function respondWithError(request: Request, error: unknown, code: string | number = 'UNKNOWN'): Response {
+  const fallback = code === 'NOT_FOUND' ? ErrorCode.NOT_FOUND : code === 'PARSE' ? ErrorCode.INVALID_REQUEST : ErrorCode.INTERNAL;
+  const failure = error instanceof AppError ? error : new AppError(fallback, { cause: error });
+  const entry = { method: request.method, path: new URL(request.url).pathname, status: failure.status };
+  if (failure.status >= 500) console.error(entry, failure);
+  else console.warn(entry, failure);
+  return Response.json({ error: failure.code }, { status: failure.status });
 }
 
 function isAppBundle(body: unknown): boolean {
@@ -76,30 +65,30 @@ export function createApp(dependencies: Dependencies) {
 
   async function user(request: Request): Promise<string> {
     const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw unauthorized();
+    if (!session) throw new AppError(ErrorCode.UNAUTHORIZED);
     const safe = request.method === 'GET' || request.method === 'HEAD';
-    if (!safe && request.headers.get('origin') !== appOrigin) throw forbidden('invalid_origin');
+    if (!safe && request.headers.get('origin') !== appOrigin) throw new AppError(ErrorCode.INVALID_ORIGIN);
     return session.user.id;
   }
 
   async function deployer(request: Request): Promise<TokenGrant> {
     const secret = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
     const grant = secret ? await accounts.verifyToken(secret) : null;
-    if (!grant) throw unauthorized();
-    if (!allowsMethod(grant.permissions, request.method)) throw forbidden('method_not_allowed_for_token');
+    if (!grant) throw new AppError(ErrorCode.UNAUTHORIZED);
+    if (!allowsMethod(grant.permissions, request.method)) throw new AppError(ErrorCode.TOKEN_METHOD_NOT_ALLOWED);
     return grant;
   }
 
   const elysia = new Elysia({ aot: false })
-    .onError(({ request, error, code }) => errorResponse(request, error, code))
+    .onError(({ request, error, code }) => respondWithError(request, error, code))
     .get('/api/me', async ({ request }) => {
       const profile = await accounts.findProfile(await user(request));
-      if (!profile) throw notFound();
+      if (!profile) throw new AppError(ErrorCode.NOT_FOUND);
       return profile;
     })
     .post('/api/deploy', async ({ request, body }) => {
       const grant = await deployer(request);
-      if (isAppBundle(body)) throw new HttpError(415, 'unsupported_app_bundle');
+      if (isAppBundle(body)) throw new AppError(ErrorCode.UNSUPPORTED_APP_BUNDLE);
       return apps.deploy(grant, parse(deployRequestSchema, body));
     })
     .post('/api/deploy/:id/complete', async ({ request, params }) => apps.complete(await deployer(request), params.id))
@@ -128,7 +117,7 @@ export function createApp(dependencies: Dependencies) {
       return accounts.createToken(userId, input.name, encodeMethods(input.methods), expiresAt);
     })
     .delete('/api/tokens/:id', async ({ request, params }) => {
-      if (!(await accounts.revokeToken(await user(request), params.id))) throw notFound();
+      if (!(await accounts.revokeToken(await user(request), params.id))) throw new AppError(ErrorCode.NOT_FOUND);
       return { ok: true };
     })
     .get('/api/signing', async ({ request }) => accounts.listFingerprints(await user(request)))
@@ -137,7 +126,7 @@ export function createApp(dependencies: Dependencies) {
       return accounts.addFingerprint(userId, parse(createFingerprintSchema, body));
     })
     .delete('/api/signing/:id', async ({ request, params }) => {
-      if (!(await accounts.removeFingerprint(await user(request), params.id))) throw notFound();
+      if (!(await accounts.removeFingerprint(await user(request), params.id))) throw new AppError(ErrorCode.NOT_FOUND);
       return { ok: true };
     })
     .get('/api/repo', async ({ request }) => {
@@ -173,7 +162,7 @@ export function createApp(dependencies: Dependencies) {
       }
       return withCors(request, response);
     } catch (error) {
-      return withCors(request, errorResponse(request, error, 'UNKNOWN'));
+      return withCors(request, respondWithError(request, error));
     }
   };
 }

@@ -1,7 +1,15 @@
-import { type AppDetail, type AppFile, type AppMetadata, type AppSummary, type deployRequestSchema, releaseSchema } from 'contract';
+import {
+  type AppDetail,
+  AppError,
+  type AppFile,
+  type AppMetadata,
+  type AppSummary,
+  type deployRequestSchema,
+  ErrorCode,
+  releaseSchema,
+} from 'contract';
 import type { z } from 'zod';
 import type { FdroidRepository } from '../fdroid/repository';
-import { conflict, HttpError, notFound } from '../lib/errors';
 import { isLive } from '../lib/statuses';
 import type { Storage } from '../lib/storage';
 import type { AccountRepository, TokenGrant } from '../repositories/accounts';
@@ -28,7 +36,7 @@ export class AppService {
 
   private async owned(userId: string, appId: string): Promise<App> {
     const app = await this.apps.findOwned(userId, appId);
-    if (!app) throw notFound();
+    if (!app) throw new AppError(ErrorCode.NOT_FOUND);
     return app;
   }
 
@@ -44,11 +52,13 @@ export class AppService {
 
   async deploy(grant: TokenGrant, input: DeployInput) {
     let app = await this.apps.findByPackage(input.packageName);
-    if (app && app.ownerId !== grant.userId) throw notFound();
+    if (app && app.ownerId !== grant.userId) throw new AppError(ErrorCode.NOT_FOUND);
 
     const fingerprints = await this.accounts.listFingerprints(grant.userId, input.packageName);
-    if (fingerprints.length === 0) throw conflict('signing_not_registered');
-    if (!fingerprints.some((f) => f.sha1 === input.signer.sha1 && f.sha256 === input.signer.sha256)) throw conflict('signing_mismatch');
+    if (fingerprints.length === 0) throw new AppError(ErrorCode.SIGNING_NOT_REGISTERED);
+    if (!fingerprints.some((f) => f.sha1 === input.signer.sha1 && f.sha256 === input.signer.sha256)) {
+      throw new AppError(ErrorCode.SIGNING_MISMATCH);
+    }
 
     app ??= await this.apps.create(grant.userId, input.packageName, {
       localized: input.name ? { 'en-US': { name: input.name } } : {},
@@ -56,7 +66,7 @@ export class AppService {
 
     const existing = (await this.apps.releases(app.id)).find((release) => release.versionCode === input.versionCode);
     if (existing) {
-      if (existing.publishedAt !== null || existing.deletedAt !== null) throw conflict('version_exists');
+      if (existing.publishedAt !== null || existing.deletedAt !== null) throw new AppError(ErrorCode.VERSION_EXISTS);
       await this.discard(app, existing);
     }
 
@@ -98,14 +108,14 @@ export class AppService {
 
   async complete(grant: TokenGrant, releaseId: string) {
     const found = await this.apps.findOwnedRelease(grant.userId, releaseId);
-    if (!found || found.release.tokenId !== grant.id) throw notFound();
+    if (!found || found.release.tokenId !== grant.id) throw new AppError(ErrorCode.NOT_FOUND);
     const { app, release } = found;
-    if (release.deletedAt !== null) throw conflict('release_deleted');
+    if (release.deletedAt !== null) throw new AppError(ErrorCode.RELEASE_DELETED);
     if (release.uploadedAt !== null) return { appId: app.id, statuses: app.statuses };
 
-    if (!(await this.storage.matches(release.apkKey, release))) throw new HttpError(422, 'upload_mismatch', { file: 'apk' });
+    if (!(await this.storage.matches(release.apkKey, release))) throw new AppError(ErrorCode.UPLOAD_MISMATCH, { cause: release.apkKey });
     if (release.icon && !(await this.storage.matches(release.icon.key, release.icon))) {
-      throw new HttpError(422, 'upload_mismatch', { file: 'icon' });
+      throw new AppError(ErrorCode.UPLOAD_MISMATCH, { cause: release.icon.key });
     }
 
     await this.apps.markUploaded(release.id);
@@ -117,7 +127,7 @@ export class AppService {
   async publish(userId: string, appId: string) {
     const app = await this.owned(userId, appId);
     const releases = (await this.apps.releases(app.id)).filter(isLive);
-    if (releases.length === 0) throw conflict('no_data');
+    if (releases.length === 0) throw new AppError(ErrorCode.NO_DATA);
     const icon = releases.find((release) => release.publishedAt === null && release.icon)?.icon;
     if (icon) await this.replaceIcon(app, icon);
     await this.apps.publishDrafts(app.id);
@@ -128,7 +138,7 @@ export class AppService {
 
   async unpublish(userId: string, appId: string) {
     const app = await this.owned(userId, appId);
-    if (!(await this.apps.releases(app.id)).some(isLive)) throw conflict('no_data');
+    if (!(await this.apps.releases(app.id)).some(isLive)) throw new AppError(ErrorCode.NO_DATA);
     const statuses = await this.apps.refreshStatuses(app.id, false);
     await this.fdroid.rebuild();
     return { statuses };
@@ -172,11 +182,11 @@ export class AppService {
 
   private async fileKey(app: App, fileId: string) {
     if (fileId === 'icon') {
-      if (!app.icon) throw notFound();
+      if (!app.icon) throw new AppError(ErrorCode.NOT_FOUND);
       return { key: app.icon.key, release: null };
     }
     const release = (await this.apps.releases(app.id)).find((candidate) => candidate.id === fileId && isLive(candidate));
-    if (!release) throw notFound();
+    if (!release) throw new AppError(ErrorCode.NOT_FOUND);
     return { key: release.apkKey, release };
   }
 
@@ -203,7 +213,7 @@ export class AppService {
 
   async prepareIcon(userId: string, appId: string, file: { size: number; sha256: string }) {
     const app = await this.owned(userId, appId);
-    if (app.statuses.includes('DELETED')) throw conflict('no_data');
+    if (app.statuses.includes('DELETED')) throw new AppError(ErrorCode.NO_DATA);
     const icon = { key: `apps/${app.id}/${crypto.randomUUID()}.png`, ...file };
     await this.storage.remove([app.pendingIcon?.key ?? null]);
     await this.apps.setPendingIcon(app.id, icon);
@@ -212,8 +222,10 @@ export class AppService {
 
   async completeIcon(userId: string, appId: string) {
     const app = await this.owned(userId, appId);
-    if (!app.pendingIcon) throw conflict('no_pending_icon');
-    if (!(await this.storage.matches(app.pendingIcon.key, app.pendingIcon))) throw new HttpError(422, 'upload_mismatch', { file: 'icon' });
+    if (!app.pendingIcon) throw new AppError(ErrorCode.NO_PENDING_ICON);
+    if (!(await this.storage.matches(app.pendingIcon.key, app.pendingIcon))) {
+      throw new AppError(ErrorCode.UPLOAD_MISMATCH, { cause: app.pendingIcon.key });
+    }
     await this.replaceIcon(app, app.pendingIcon);
     await this.apps.setPendingIcon(app.id, null);
     if (app.statuses.includes('PUBLISHED')) await this.fdroid.rebuild();
