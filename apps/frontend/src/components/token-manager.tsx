@@ -2,9 +2,7 @@
 
 import { METHODS } from 'contract';
 import { useT } from 'next-i18next/client';
-import { ConfirmDelete } from '@/components/confirm-delete';
 import { ExpirationPicker } from '@/components/expiration-picker';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,12 +10,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useTokenActions } from '@/hooks/use-settings';
 
 export function TokenManager() {
-  const { t, i18n } = useT('common');
-  const { tokens, busy, secret, expiresOn, setExpiresOn, create, dismissSecret, revoke } = useTokenActions();
+  const { t } = useT('common');
+  const { busy, secret, expiresOn, setExpiresOn, create, dismissSecret } = useTokenActions();
 
   return (
     <>
@@ -53,22 +50,6 @@ export function TokenManager() {
               </Button>
             </FieldGroup>
           </form>
-          {!tokens && <Skeleton className="h-10 w-full" />}
-          {tokens?.map((token) => (
-            <div key={token.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span>
-                {token.name} <code>{token.prefix}…</code> {token.methods.join(', ')}
-                <span className="block text-muted-foreground">
-                  {t('settings.lastUsed')}: {token.lastUsedAt ? new Date(token.lastUsedAt).toLocaleString(i18n.language) : t('settings.never')}
-                </span>
-              </span>
-              {token.revokedAt ? (
-                <Badge variant="secondary">{t('settings.revoked')}</Badge>
-              ) : (
-                <ConfirmDelete label={t('actions.revoke')} disabled={busy} onConfirm={() => void revoke(token.id)} />
-              )}
-            </div>
-          ))}
         </CardContent>
       </Card>
       <Dialog open={secret !== undefined} onOpenChange={(open) => !open && dismissSecret()}>

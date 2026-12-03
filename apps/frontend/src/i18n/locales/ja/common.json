@@ -46,6 +46,8 @@
   "settings": {
     "language": "言語",
     "api": "API設定",
+    "apiKeys": "API キー",
+    "noApiKeys": "API キーはまだありません。",
     "tokens": "デプロイトークン",
     "tokenName": "トークン名",
     "methods": "許可する HTTP メソッド",
