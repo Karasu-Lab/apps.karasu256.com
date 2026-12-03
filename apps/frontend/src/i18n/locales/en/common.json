@@ -66,7 +66,7 @@
     "methodsHint": "Choose what each key can access.",
     "expiresAt": "Expiration",
     "expiresNever": "Never",
-    "secretTitle": "Copy the key now",
+    "secretTitle": "API key created",
     "secretDescription": "It is shown only once.",
     "revoked": "Revoked",
     "lastUsed": "Last used",
