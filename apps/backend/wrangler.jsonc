@@ -20,6 +20,7 @@
     "COOKIE_PREFIX": "apps-production",
     "REPO_NAME": "Karasu Lab",
     "STORAGE_BUCKET": "apps",
+    "STORAGE_ENDPOINT": "https://dc4a5b8ffc2d999e39e9f9509bb4f9af.r2.cloudflarestorage.com",
   },
   "env": {
     "dev": {
@@ -37,6 +38,7 @@
         "COOKIE_PREFIX": "apps-preview",
         "REPO_NAME": "Karasu Lab (Preview)",
         "STORAGE_BUCKET": "dev-apps",
+        "STORAGE_ENDPOINT": "https://dc4a5b8ffc2d999e39e9f9509bb4f9af.r2.cloudflarestorage.com",
       },
     },
     "local": {
@@ -50,6 +52,7 @@
         "COOKIE_PREFIX": "apps-local",
         "REPO_NAME": "Local Repository",
         "STORAGE_BUCKET": "local-apps",
+        "STORAGE_ENDPOINT": "https://dc4a5b8ffc2d999e39e9f9509bb4f9af.r2.cloudflarestorage.com",
       },
     },
   },
