@@ -1,4 +1,4 @@
-import { decodeMethods, type DeployToken, type Fingerprint, type Profile } from 'contract';
+import { type AppSigning, decodeMethods, type DeployToken, type Profile } from 'contract';
 
 type Row = Record<string, any>;
 
@@ -21,8 +21,8 @@ function toToken(row: Row): DeployToken {
   };
 }
 
-function toFingerprint(row: Row): Fingerprint {
-  return { packageName: row.app_id, sha1: row.sha1, sha256: row.sha256 };
+function toSigning(row: Row): AppSigning {
+  return { packageName: row.app_id, fingerprints: JSON.parse(row.fingerprints) };
 }
 
 export class AccountRepository {
@@ -81,28 +81,28 @@ export class AccountRepository {
     return { id: row.id, userId: row.user_id, permissions: row.permissions };
   }
 
-  async listFingerprints(userId: string): Promise<Fingerprint[]> {
+  async listSigning(userId: string): Promise<AppSigning[]> {
     const { results } = await this.db.prepare('SELECT * FROM app_signing WHERE user_id = ? ORDER BY app_id').bind(userId).all<Row>();
-    return results.map(toFingerprint);
+    return results.map(toSigning);
   }
 
-  async findFingerprint(userId: string, packageName: string): Promise<Fingerprint | null> {
+  async findSigning(userId: string, packageName: string): Promise<AppSigning | null> {
     const row = await this.db.prepare('SELECT * FROM app_signing WHERE app_id = ? AND user_id = ?').bind(packageName, userId).first<Row>();
-    return row ? toFingerprint(row) : null;
+    return row ? toSigning(row) : null;
   }
 
-  async saveFingerprint(userId: string, input: Fingerprint): Promise<boolean> {
+  async saveSigning(userId: string, { packageName, fingerprints }: AppSigning): Promise<boolean> {
     const { meta } = await this.db
       .prepare(
-        `INSERT INTO app_signing (app_id, user_id, sha1, sha256) VALUES (?, ?, ?, ?)
-         ON CONFLICT (app_id) DO UPDATE SET sha1 = excluded.sha1, sha256 = excluded.sha256 WHERE app_signing.user_id = excluded.user_id`
+        `INSERT INTO app_signing (app_id, user_id, fingerprints) VALUES (?, ?, ?)
+         ON CONFLICT (app_id) DO UPDATE SET fingerprints = excluded.fingerprints WHERE app_signing.user_id = excluded.user_id`
       )
-      .bind(input.packageName, userId, input.sha1, input.sha256)
+      .bind(packageName, userId, JSON.stringify(fingerprints))
       .run();
     return meta.changes > 0;
   }
 
-  async removeFingerprint(userId: string, packageName: string): Promise<boolean> {
+  async removeSigning(userId: string, packageName: string): Promise<boolean> {
     const { meta } = await this.db.prepare('DELETE FROM app_signing WHERE app_id = ? AND user_id = ?').bind(packageName, userId).run();
     return meta.changes > 0;
   }

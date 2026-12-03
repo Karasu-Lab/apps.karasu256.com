@@ -18,7 +18,7 @@ async function owns(resource: Resource, { userId, grant }: Actor, { params, data
     case 'token':
       return (await services.accounts.listTokens(userId)).some((token) => token.id === params.id);
     case 'signing':
-      return (await services.accounts.findFingerprint(userId, params.packageName)) !== null;
+      return (await services.accounts.findSigning(userId, params.packageName)) !== null;
   }
 }
 

@@ -80,6 +80,16 @@ export async function addFingerprint(input: { packageName: string; sha1: string;
   return callApi('/api/signing', { method: 'POST', body: input });
 }
 
-export async function removeFingerprint(packageName: string) {
+export async function removeSigning(packageName: string) {
   return callApi(`/api/signing/${encodeURIComponent(packageName)}`, { method: 'DELETE' });
+}
+
+const fingerprintPath = (packageName: string, sha256: string) => `/api/signing/${encodeURIComponent(packageName)}/${encodeURIComponent(sha256)}`;
+
+export async function updateFingerprint(packageName: string, sha256: string, input: { sha1: string; sha256: string }) {
+  return callApi(fingerprintPath(packageName, sha256), { method: 'PUT', body: input });
+}
+
+export async function removeFingerprint(packageName: string, sha256: string) {
+  return callApi(fingerprintPath(packageName, sha256), { method: 'DELETE' });
 }

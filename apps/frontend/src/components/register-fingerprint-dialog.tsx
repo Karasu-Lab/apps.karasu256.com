@@ -6,7 +6,13 @@ import { SigningForm } from '@/components/signing-form';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-export function RegisterAppDialog({ busy, register }: { busy: boolean; register: (event: FormEvent<HTMLFormElement>) => Promise<boolean> }) {
+type RegisterFingerprintDialogProps = {
+  packageName: string;
+  busy: boolean;
+  register: (event: FormEvent<HTMLFormElement>) => Promise<boolean>;
+};
+
+export function RegisterFingerprintDialog({ packageName, busy, register }: RegisterFingerprintDialogProps) {
   const { t } = useT('common');
   const [open, setOpen] = useState(false);
 
@@ -18,7 +24,7 @@ export function RegisterAppDialog({ busy, register }: { busy: boolean; register:
           <DialogTitle>{t('registeredApps.register')}</DialogTitle>
           <DialogDescription>{t('signing.description')}</DialogDescription>
         </DialogHeader>
-        <SigningForm busy={busy} onSubmit={async (event) => (await register(event)) && setOpen(false)} />
+        <SigningForm busy={busy} packageName={packageName} onSubmit={async (event) => (await register(event)) && setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

@@ -83,11 +83,12 @@ export const createTokenSchema = z.object({
     .optional(),
 });
 
-export const createFingerprintSchema = z.object({
-  packageName: packageNameSchema,
+export const updateFingerprintSchema = z.object({
   sha1: certificateSha1Schema,
   sha256: certificateSha256Schema,
 });
+
+export const createFingerprintSchema = updateFingerprintSchema.extend({ packageName: packageNameSchema });
 
 export const appSummarySchema = z.object({
   id: z.string(),
@@ -148,12 +149,18 @@ export const deployTokenSchema = z.object({
 export type DeployToken = z.infer<typeof deployTokenSchema>;
 
 export const fingerprintSchema = z.object({
-  packageName: z.string(),
   sha1: z.string(),
   sha256: z.string(),
 });
 
 export type Fingerprint = z.infer<typeof fingerprintSchema>;
+
+export const appSigningSchema = z.object({
+  packageName: z.string(),
+  fingerprints: z.array(fingerprintSchema),
+});
+
+export type AppSigning = z.infer<typeof appSigningSchema>;
 
 export const repoInfoSchema = z.object({
   address: z.string(),

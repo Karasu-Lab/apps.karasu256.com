@@ -6,8 +6,8 @@ import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { readReply } from '@/lib/reply';
-import { useFingerprints, useTokens } from '@/providers/resources';
-import { addFingerprint, createToken, removeFingerprint, revokeToken } from '@/server/actions';
+import { useFingerprint, useFingerprints, useTokens } from '@/providers/resources';
+import { addFingerprint, createToken, removeFingerprint, removeSigning, revokeToken, updateFingerprint } from '@/server/actions';
 
 export function useTokenActions() {
   const { data: tokens, busy, mutate } = useTokens();
@@ -41,11 +41,10 @@ export function useTokenActions() {
   };
 }
 
-export function useFingerprintActions() {
+export function useFingerprintRegistration(mutate: (action: () => Promise<unknown>) => Promise<boolean>) {
   const { t } = useT('common');
-  const { data: fingerprints, busy, mutate } = useFingerprints();
 
-  async function register(event: FormEvent<HTMLFormElement>) {
+  return async function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const element = event.currentTarget;
     const form = new FormData(element);
@@ -54,9 +53,33 @@ export function useFingerprintActions() {
     element.reset();
     toast.success(t('saved'));
     return true;
-  }
+  };
+}
 
-  const remove = (packageName: string) => mutate(async () => readReply(await removeFingerprint(packageName), z.unknown()));
+export function useFingerprintActions() {
+  const { data: fingerprints, busy, mutate } = useFingerprints();
+  const register = useFingerprintRegistration(mutate);
+
+  const remove = (packageName: string) => mutate(async () => readReply(await removeSigning(packageName), z.unknown()));
 
   return { fingerprints, busy, register, remove };
+}
+
+export function useAppFingerprintActions() {
+  const { t } = useT('common');
+  const { data, failed, busy, mutate } = useFingerprint();
+  const register = useFingerprintRegistration(mutate);
+
+  async function update(sha256: string, event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const input = { sha1: String(form.get('sha1')), sha256: String(form.get('sha256')) };
+    if (!(await mutate(async () => readReply(await updateFingerprint(data!.packageName, sha256, input), z.unknown())))) return false;
+    toast.success(t('saved'));
+    return true;
+  }
+
+  const remove = (sha256: string) => mutate(async () => readReply(await removeFingerprint(data!.packageName, sha256), z.unknown()));
+
+  return { signing: data, failed, busy, register, update, remove };
 }

@@ -4,7 +4,12 @@
   "menu": "Menu",
   "signingOut": "Signing out…",
   "tabs": { "published": "Published", "drafts": "Drafts", "apps": "Apps", "settings": "Settings" },
-  "registeredApps": { "title": "Apps", "empty": "No apps are registered yet.", "register": "Register an app" },
+  "registeredApps": {
+    "title": "Apps",
+    "empty": "No apps are registered yet.",
+    "register": "Register fingerprint",
+    "noFingerprints": "No fingerprints yet."
+  },
   "signIn": { "title": "Sign in required", "description": "Sign in to manage your apps.", "action": "Sign in with Karasu Lab" },
   "actions": {
     "publish": "Publish",
