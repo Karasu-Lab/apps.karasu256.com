@@ -71,18 +71,18 @@
     "title": "Something went wrong",
     "generic": "The operation could not be completed. Try again in a moment.",
     "codes": {
-      "1f401": "A problem occurred on the server. Try again in a moment.",
-      "1f701": "Could not connect. Check your network and try again.",
-      "1f601": "The file could not be uploaded.",
-      "1a602": "The uploaded file does not match. Upload it again.",
+      "5f40e": "A problem occurred on the server. Try again in a moment.",
+      "5f710": "Could not connect. Check your network and try again.",
+      "5f60f": "The file could not be uploaded.",
+      "1a60d": "The uploaded file does not match. Upload it again.",
       "19301": "You are not allowed to do this.",
-      "19401": "The item was not found. It may have been deleted.",
-      "1a601": "Check the values you entered.",
-      "19905": "This app has no uploaded file.",
-      "19906": "Select the icon again.",
-      "19903": "This version already exists.",
-      "19904": "This release has been deleted.",
-      "19907": "The repository is being updated. Try again in a moment."
+      "19403": "The item was not found. It may have been deleted.",
+      "1a60c": "Check the values you entered.",
+      "19908": "This app has no uploaded file.",
+      "19909": "Select the icon again.",
+      "19906": "This version already exists.",
+      "19907": "This release has been deleted.",
+      "1990a": "The repository is being updated. Try again in a moment."
     }
   },
   "saved": "Saved."
