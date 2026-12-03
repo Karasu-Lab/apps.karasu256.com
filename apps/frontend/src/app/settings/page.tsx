@@ -115,8 +115,11 @@ export default function SettingsPage() {
       <Button
         variant="ghost"
         onClick={async () => {
-          await auth.signOut();
-          window.location.reload();
+          await run(async () => {
+            const result = await auth.signOut();
+            if (result.error) throw new Error(JSON.stringify(result.error));
+            window.location.reload();
+          });
         }}
       >
         {t('actions.signOut')}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useT } from 'next-i18next/client';
 import { StatusBadges } from '@/components/app-list';
+import { ErrorMessage } from '@/components/error-message';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,7 +20,7 @@ export default function PreviewPage() {
   const run = useAction();
   const { data: app, error } = useQuery(`/api/apps/${id}`, appDetailSchema);
 
-  if (error) return <p>{t('errors.generic', { code: error.code })}</p>;
+  if (error) return <ErrorMessage error={error} />;
   if (!app) return <Skeleton className="h-40 w-full" />;
 
   const text = app.metadata.localized[i18n.language === 'ja' ? 'ja' : 'en-US'] ?? app.metadata.localized['en-US'];

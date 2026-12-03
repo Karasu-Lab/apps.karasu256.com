@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useT } from 'next-i18next/client';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
+import { ErrorMessage } from '@/components/error-message';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
@@ -48,7 +49,8 @@ export function AppList({
   emptyLabel: string;
   actions: (app: AppSummary, reload: () => Promise<void>) => ReactNode;
 }) {
-  const { data, reload } = useQuery('/api/apps', z.array(appSummarySchema));
+  const { data, error, reload } = useQuery('/api/apps', z.array(appSummarySchema));
+  if (error) return <ErrorMessage error={error} />;
   if (!data) return <Skeleton className="h-20 w-full" />;
   const apps = data.filter(filter);
   if (apps.length === 0) {

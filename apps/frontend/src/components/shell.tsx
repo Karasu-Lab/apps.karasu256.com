@@ -4,20 +4,22 @@ import { profileSchema } from 'contract';
 import { usePathname, useRouter } from 'next/navigation';
 import { useT } from 'next-i18next/client';
 import type { ReactNode } from 'react';
+import { ErrorMessage } from '@/components/error-message';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuthClient, useQuery } from '@/lib/api';
+import { ApiError, useAction, useAuthClient, useQuery } from '@/lib/api';
 
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useT('common');
   const router = useRouter();
   const section = usePathname().split('/')[1];
   const auth = useAuthClient();
+  const run = useAction();
   const { data: profile, error } = useQuery('/api/me', profileSchema);
 
-  if (error?.status === 401) {
+  if (error instanceof ApiError && error.status === 401) {
     return (
       <main className="mx-auto flex min-h-screen max-w-sm items-center px-4">
         <Card className="w-full">
@@ -32,7 +34,10 @@ export function Shell({ children }: { children: ReactNode }) {
                 const { origin, pathname, search } = window.location;
                 const callbackURL = new URL('/', origin);
                 callbackURL.searchParams.set('next', `${pathname}${search}`);
-                void auth.signIn.social({ provider: 'oidc', callbackURL: callbackURL.toString() });
+                void run(async () => {
+                  const result = await auth.signIn.social({ provider: 'oidc', callbackURL: callbackURL.toString() });
+                  if (result.error) throw new Error(JSON.stringify(result.error));
+                });
               }}
             >
               {t('signIn.action')}
@@ -44,11 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   if (!profile) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        {error ? <p>{t('errors.generic', { code: error.code })}</p> : <Spinner />}
-      </main>
-    );
+    return <main className="flex min-h-screen items-center justify-center">{error ? <ErrorMessage error={error} /> : <Spinner />}</main>;
   }
 
   return (

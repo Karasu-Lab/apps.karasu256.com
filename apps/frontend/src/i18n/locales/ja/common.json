@@ -62,6 +62,6 @@
     "sha1": "SHA-1",
     "sha256": "SHA-256"
   },
-  "errors": { "generic": "リクエストに失敗しました ({{code}})。" },
+  "errors": { "generic": "リクエストに失敗しました。" },
   "saved": "保存しました。"
 }

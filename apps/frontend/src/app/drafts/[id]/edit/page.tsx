@@ -8,6 +8,7 @@ import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { ConfirmDelete } from '@/components/confirm-delete';
+import { ErrorMessage } from '@/components/error-message';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
@@ -84,7 +85,7 @@ export default function EditPage() {
     await Promise.all([app.reload(), files.reload()]);
   };
 
-  if (app.error) return <p>{t('errors.generic', { code: app.error.code })}</p>;
+  if (app.error) return <ErrorMessage error={app.error} />;
   if (!app.data) return <Skeleton className="h-40 w-full" />;
 
   async function uploadIcon(file: File) {

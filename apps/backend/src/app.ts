@@ -32,8 +32,25 @@ function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
   throw new HttpError(
     422,
     'invalid_request',
-    result.error.issues.map((issue) => issue.path.join('.'))
+    result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
   );
+}
+
+function errorResponse(request: Request, error: unknown, code: string | number): Response {
+  const requestId = request.headers.get('cf-ray') ?? crypto.randomUUID();
+  const known =
+    error instanceof HttpError
+      ? { status: error.status, error: error.code, details: error.details }
+      : code === 'NOT_FOUND'
+        ? { status: 404, error: 'not_found' }
+        : code === 'PARSE'
+          ? { status: 400, error: 'invalid_request', details: String(error) }
+          : { status: 500, error: 'internal_error' };
+  const { status, ...body } = known;
+  const entry = { requestId, method: request.method, path: new URL(request.url).pathname, status, ...body };
+  if (status >= 500) console.error(entry, error);
+  else console.warn(entry, error);
+  return Response.json({ ...body, requestId }, { status });
 }
 
 function isAppBundle(body: unknown): boolean {
@@ -74,13 +91,7 @@ export function createApp(dependencies: Dependencies) {
   }
 
   const elysia = new Elysia({ aot: false })
-    .onError(({ error, code }) => {
-      if (error instanceof HttpError) return Response.json({ error: error.code, details: error.details }, { status: error.status });
-      if (code === 'NOT_FOUND') return Response.json({ error: 'not_found' }, { status: 404 });
-      if (code === 'PARSE') return Response.json({ error: 'invalid_request' }, { status: 400 });
-      console.error(error);
-      return Response.json({ error: 'internal_error' }, { status: 500 });
-    })
+    .onError(({ request, error, code }) => errorResponse(request, error, code))
     .get('/api/me', async ({ request }) => {
       const profile = await accounts.findProfile(await user(request));
       if (!profile) throw notFound();
@@ -155,6 +166,14 @@ export function createApp(dependencies: Dependencies) {
       );
     }
     const isAuth = new URL(request.url).pathname.startsWith('/api/auth/');
-    return withCors(request, await (isAuth ? auth.handler(request) : elysia.handle(request)));
+    try {
+      const response = await (isAuth ? auth.handler(request) : elysia.handle(request));
+      if (isAuth && response.status >= 400) {
+        console.error({ method: request.method, path: new URL(request.url).pathname, status: response.status }, await response.clone().text());
+      }
+      return withCors(request, response);
+    } catch (error) {
+      return withCors(request, errorResponse(request, error, 'UNKNOWN'));
+    }
   };
 }
