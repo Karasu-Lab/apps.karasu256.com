@@ -14,11 +14,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
-export function ConfirmDelete({ label, onConfirm }: { label?: string; onConfirm: () => void }) {
+export function ConfirmDelete({ label, disabled, onConfirm }: { label?: string; disabled?: boolean; onConfirm: () => void }) {
   const { t } = useT('common');
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>{label ?? t('actions.delete')}</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" size="sm" disabled={disabled} />}>{label ?? t('actions.delete')}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('delete.title')}</AlertDialogTitle>

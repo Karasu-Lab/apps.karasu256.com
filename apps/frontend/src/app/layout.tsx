@@ -1,10 +1,9 @@
 import { I18nProvider } from 'next-i18next/client';
 import type { ReactNode } from 'react';
-import { Shell } from '@/components/shell';
+import { AppRoot } from '@/components/app-root';
 import { Toaster } from '@/components/ui/sonner';
 import { parseEnv } from '@/config/env';
 import { getResources, getT } from '@/i18n/server';
-import { ApiProvider } from '@/lib/api';
 import './globals.css';
 
 export async function generateMetadata() {
@@ -18,10 +17,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={lng}>
       <body>
         <I18nProvider language={lng} resources={getResources(i18n)}>
-          <ApiProvider url={parseEnv().API_URL}>
-            <Shell>{children}</Shell>
-            <Toaster />
-          </ApiProvider>
+          <AppRoot apiUrl={parseEnv().API_URL}>{children}</AppRoot>
+          <Toaster />
         </I18nProvider>
       </body>
     </html>
