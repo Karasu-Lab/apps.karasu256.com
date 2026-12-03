@@ -1,0 +1,9 @@
+node_modules
+.next
+.open-next
+.wrangler
+dist
+pnpm-lock.yaml
+worker-configuration.d.ts
+next-env.d.ts
+.claude
