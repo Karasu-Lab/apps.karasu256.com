@@ -35,7 +35,7 @@
     "sdk": "SDK (min / target)",
     "permissions": "Permissions",
     "nativecode": "Native code",
-    "signer": "Signing certificate",
+    "signer": "Signature",
     "declared": "These values were declared by the uploader and are not read from the APK on the server.",
     "locale": { "en-US": "English", "ja": "Japanese" }
   },
@@ -45,7 +45,7 @@
   "delete": { "title": "Delete this item?", "description": "Uploaded files are removed and cannot be restored." },
   "settings": {
     "language": "Language",
-    "signing": "Signing certificates",
+    "api": "API settings",
     "tokens": "Deploy tokens",
     "tokenName": "Token name",
     "methods": "Allowed HTTP methods",
@@ -59,9 +59,9 @@
     "never": "Never"
   },
   "signing": {
-    "title": "Signing certificates",
-    "description": "Register the SHA-1 and SHA-256 digests of your signing certificate before deploying.",
-    "required": "Register a signing certificate before you deploy an app.",
+    "title": "App registration",
+    "description": "Register the package name and the SHA-1 and SHA-256 signature digests of your app before deploying.",
+    "required": "Register your app before you deploy it.",
     "sha1": "SHA-1",
     "sha256": "SHA-256"
   },
