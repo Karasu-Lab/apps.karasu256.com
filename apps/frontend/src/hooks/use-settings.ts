@@ -10,6 +10,7 @@ import { addFingerprint, createToken, removeFingerprint, revokeToken } from '@/s
 export function useTokenActions() {
   const { data: tokens, busy, mutate } = useTokens();
   const [secret, setSecret] = useState<string>();
+  const [expiresOn, setExpiresOn] = useState<Date>();
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,16 +19,20 @@ export function useTokenActions() {
     const input = {
       name: String(form.get('name')),
       methods: METHODS.filter((method) => form.get(method) !== null),
-      expiresInDays: Number(form.get('expiresInDays')) || undefined,
+      expiresAt: expiresOn && new Date(expiresOn).setHours(23, 59, 59, 999),
     };
     const succeeded = await mutate(async () => setSecret(readReply(await createToken(input), z.object({ secret: z.string() })).secret));
-    if (succeeded) element.reset();
+    if (!succeeded) return;
+    element.reset();
+    setExpiresOn(undefined);
   }
 
   return {
     tokens,
     busy,
     secret,
+    expiresOn,
+    setExpiresOn,
     create,
     dismissSecret: () => setSecret(undefined),
     revoke: (id: string) => mutate(async () => readReply(await revokeToken(id), z.unknown())),

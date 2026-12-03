@@ -3,6 +3,7 @@
 import { METHODS } from 'contract';
 import { useT } from 'next-i18next/client';
 import { ConfirmDelete } from '@/components/confirm-delete';
+import { ExpirationPicker } from '@/components/expiration-picker';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,7 +17,7 @@ import { useTokenActions } from '@/hooks/use-settings';
 
 export function TokenManager() {
   const { t, i18n } = useT('common');
-  const { tokens, busy, secret, create, dismissSecret, revoke } = useTokenActions();
+  const { tokens, busy, secret, expiresOn, setExpiresOn, create, dismissSecret, revoke } = useTokenActions();
 
   return (
     <>
@@ -44,8 +45,8 @@ export function TokenManager() {
                 </div>
               </FieldSet>
               <Field>
-                <FieldLabel htmlFor="expiresInDays">{t('settings.expiresInDays')}</FieldLabel>
-                <Input id="expiresInDays" name="expiresInDays" type="number" min={1} max={365} disabled={busy} />
+                <FieldLabel htmlFor="expiresAt">{t('settings.expiresAt')}</FieldLabel>
+                <ExpirationPicker id="expiresAt" value={expiresOn} onChange={setExpiresOn} disabled={busy} />
               </Field>
               <Button type="submit" disabled={busy}>
                 {t('actions.create')}
