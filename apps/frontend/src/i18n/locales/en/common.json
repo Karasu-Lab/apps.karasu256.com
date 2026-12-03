@@ -94,7 +94,8 @@
       "19906": "This version already exists.",
       "19907": "This release has been deleted.",
       "1990a": "The repository is being updated. Try again in a moment.",
-      "19911": "This package is already used by another user."
+      "19911": "This package is already used by another user.",
+      "19312": "This version is not published."
     }
   },
   "saved": "Saved."

@@ -3,6 +3,7 @@ import { ProfileHandler, SigningFingerprintHandler, SigningHandler, SigningListH
 import { AppHandler, AppsHandler, PublishHandler, UnpublishHandler } from './apps';
 import { DeployCompletionHandler, DeployHandler } from './deploys';
 import { FileHandler, FilesHandler, IconCompletionHandler, IconHandler } from './files';
+import { PublicAppHandler, PublicDownloadHandler } from './published';
 import { RepoFileHandler, RepoHandler } from './repo';
 import type { IRouteHandler } from './types';
 
@@ -24,5 +25,7 @@ export const routes: [string, IRouteHandler][] = [
   ['/api/signing/:packageName', new SigningHandler()],
   ['/api/signing/:packageName/:sha256', new SigningFingerprintHandler()],
   ['/api/repo', new RepoHandler()],
+  ['/api/published/:packageName', new PublicAppHandler()],
+  ['/api/published/:packageName/download', new PublicDownloadHandler()],
   [`${REPO_PATH}/*`, new RepoFileHandler()],
 ];

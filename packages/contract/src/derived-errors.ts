@@ -94,6 +94,11 @@ export class PackageRegisteredError extends AppError {
   static override readonly status = 409;
 }
 
+export class AccessDeniedError extends AppError {
+  static override readonly kind = 18;
+  static override readonly status = 403;
+}
+
 export function toAppError(code: number, options?: ErrorOptions): AppError {
   return (
     [
@@ -115,6 +120,7 @@ export function toAppError(code: number, options?: ErrorOptions): AppError {
       UploadFailedError,
       ConnectionError,
       PackageRegisteredError,
+      AccessDeniedError,
     ]
       .map((Failure) => new Failure(options))
       .find((failure) => failure.code === code) ?? new InternalError(options)

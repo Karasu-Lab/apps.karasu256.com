@@ -49,7 +49,11 @@ export function PublishedAppItem({ app, busy, onVisibilityChange, onDelete }: Pu
   return (
     <>
       <ContextMenu>
-        <ContextMenuTrigger render={<AppCard className="relative hover:bg-muted" app={app} href={editHref} actions={actions} />} />
+        <ContextMenuTrigger
+          render={
+            <AppCard className="relative hover:bg-muted" app={app} href={published ? `/published/${app.packageName}` : undefined} actions={actions} />
+          }
+        />
         <ContextMenuContent>
           <ContextMenuCheckboxItem disabled={busy} checked={published} onCheckedChange={onVisibilityChange}>
             {t('app.visibility')}

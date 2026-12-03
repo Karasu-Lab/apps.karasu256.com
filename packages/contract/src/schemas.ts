@@ -136,6 +136,20 @@ export const appDetailSchema = appSummarySchema.extend({ releases: z.array(relea
 
 export type AppDetail = z.infer<typeof appDetailSchema>;
 
+export const publicAppSchema = z.object({
+  packageName: z.string(),
+  metadata: appMetadataSchema,
+  versionCode: z.number(),
+  versionName: z.string(),
+  size: z.number(),
+  sha256: z.string(),
+  iconUrl: z.string().nullable(),
+});
+
+export type PublicApp = z.infer<typeof publicAppSchema>;
+
+export const downloadSchema = z.object({ url: z.url() });
+
 export const appFileSchema = z.object({
   id: z.string(),
   type: z.enum(['apk', 'icon']),

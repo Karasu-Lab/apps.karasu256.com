@@ -13,6 +13,7 @@ export type PresignOptions = {
   key: string;
   expiresIn: number;
   headers?: Record<string, string>;
+  filename?: string;
   now?: Date;
 };
 
@@ -44,6 +45,7 @@ export function presign(credentials: S3Credentials, options: PresignOptions): st
     ['X-Amz-Date', amzDate],
     ['X-Amz-Expires', String(options.expiresIn)],
     ['X-Amz-SignedHeaders', signedHeaders],
+    ...(options.filename ? [['response-content-disposition', `attachment; filename="${options.filename}"`]] : []),
   ]
     .map(([key, value]) => `${encodeSegment(key)}=${encodeSegment(value)}`)
     .join('&');

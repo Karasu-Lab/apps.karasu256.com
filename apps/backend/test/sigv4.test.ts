@@ -26,11 +26,14 @@ describe('SigV4', () => {
     ['PUT', { 'content-length': '3', 'content-type': 'application/vnd.android.package-archive', 'x-amz-checksum-sha256': 'ab+/=' }],
     ['GET', {}],
     ['HEAD', {}],
-  ] as const)('signs a %s URL the same way as a reference implementation', async (method, headers) => {
-    const signed = new URL(presign(credentials, { method, key: 'apps/a b/c.apk', expiresIn: 900, headers, now }));
+    ['GET', {}, 'com.example_1.apk'],
+  ] as const)('signs a %s URL the same way as a reference implementation', async (method, headers, filename?: string) => {
+    const signed = new URL(presign(credentials, { method, key: 'apps/a b/c.apk', expiresIn: 900, headers, filename, now }));
+    const url = new URL(`${credentials.endpoint}/apps/apps/a%20b/c.apk?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Expires=900`);
+    if (filename) url.searchParams.set('response-content-disposition', `attachment; filename="${filename}"`);
     const reference = await new AwsV4Signer({
       method,
-      url: `${credentials.endpoint}/apps/apps/a%20b/c.apk?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Expires=900`,
+      url: url.toString(),
       headers,
       accessKeyId: credentials.accessKeyId,
       secretAccessKey: credentials.secretAccessKey,
