@@ -25,6 +25,7 @@
     "create": "発行",
     "revoke": "失効",
     "register": "登録",
+    "back": "戻る",
     "info": "情報",
     "signOut": "サインアウト"
   },

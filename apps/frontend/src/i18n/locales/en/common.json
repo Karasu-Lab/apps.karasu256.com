@@ -25,6 +25,7 @@
     "create": "Create",
     "revoke": "Revoke",
     "register": "Register",
+    "back": "Back",
     "info": "Info",
     "signOut": "Sign out"
   },
