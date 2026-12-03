@@ -9,7 +9,6 @@ import {
   ErrorCode,
   errorLogSchema,
   iconUploadSchema,
-  toAppError,
   UnauthorizedError,
 } from 'contract';
 import { Elysia } from 'elysia';
@@ -163,7 +162,7 @@ export function createApp(dependencies: Dependencies) {
       const response = await (isAuth ? auth.handler(request) : elysia.handle(request));
       if (isAuth && response.status >= 400) {
         const cause = { status: response.status, body: await response.clone().text() };
-        const error = toAppError(response.status === 401 ? ErrorCode.UNAUTHORIZED : ErrorCode.INTERNAL, { cause });
+        const error = response.status === 401 ? new UnauthorizedError({ cause }) : new AppError(ErrorCode.INTERNAL, { cause });
         if (error.loggable) console.error(errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error }));
       }
       return withCors(request, response);

@@ -128,9 +128,9 @@ describe('authorization', () => {
     expect((await send({ ...deployBody(2), aab: {} })).status).toBe(415);
 
     const unknownSigner = await send({ ...deployBody(2), signer: { ...SIGNER, sha256: 'd'.repeat(64) } });
-    expect([unknownSigner.status, ((await unknownSigner.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_MISMATCH]);
+    expect([unknownSigner.status, ((await unknownSigner.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_MISMATCH.code]);
     const unregistered = await send(deployBody(2, bytes('apk-2'), 'com.example.other'));
-    expect([unregistered.status, ((await unregistered.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_NOT_REGISTERED]);
+    expect([unregistered.status, ((await unregistered.json()) as any).error]).toEqual([409, ErrorCode.SIGNING_NOT_REGISTERED.code]);
 
     const deployed = (await (await send(deployBody(2))).json()) as any;
     const tampered = await harness.storage.fetch(deployed.uploads.apk.url, {

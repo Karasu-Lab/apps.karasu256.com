@@ -38,10 +38,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
                 {children}
               </Shell>
-            ) : failure?.code === ErrorCode.UNAUTHORIZED ? (
+            ) : failure?.code === ErrorCode.UNAUTHORIZED.code ? (
               <SignInCard apiUrl={parseEnv().API_URL} />
             ) : (
-              <FatalFailure code={failure?.code ?? ErrorCode.INTERNAL} />
+              <FatalFailure code={failure?.code ?? ErrorCode.INTERNAL.code} />
             )}
           </ErrorDialogProvider>
           <Toaster />
