@@ -12,7 +12,7 @@
     "latestVersion": "最新バージョン",
     "noVersion": "なし"
   },
-  "signIn": { "title": "サインインが必要です", "description": "アプリを管理するにはサインインしてください。", "action": "Karasu Lab でサインイン" },
+  "signIn": { "action": "Karasu Lab でサインイン" },
   "actions": {
     "publish": "公開",
     "edit": "編集",

@@ -12,10 +12,12 @@ export function AppIcon({ app }: { app: AppSummary | undefined }) {
   const [url, setUrl] = useState<string | null>();
   const id = app?.id;
   const hasIcon = app?.hasIcon;
+  const iconUrl = app?.iconUrl;
   const updatedAt = app?.updatedAt;
 
   useEffect(() => {
     if (!id) return;
+    if (iconUrl) return setUrl(iconUrl);
     if (!hasIcon) return setUrl(null);
     let active = true;
     getFileUrl(id, 'icon')
@@ -24,7 +26,7 @@ export function AppIcon({ app }: { app: AppSummary | undefined }) {
     return () => {
       active = false;
     };
-  }, [id, hasIcon, updatedAt]);
+  }, [id, hasIcon, iconUrl, updatedAt]);
 
   if (url === undefined) return <Skeleton className="size-14 shrink-0 rounded-lg" />;
   if (url === null) return <BsAndroid2 className="size-14 shrink-0 text-muted-foreground" />;

@@ -6,7 +6,7 @@ import { AppCard, AppList } from '@/components/app-list';
 import { PublishedAppItem } from '@/components/published-app-item';
 import { useAppListActions } from '@/hooks/use-apps';
 
-export function PublishedApps() {
+export function PublishedApps({ readOnly }: { readOnly: boolean }) {
   const { t } = useT('common');
   const { data, failed, busy, setPublished, remove } = useAppListActions();
   if (failed) return null;
@@ -15,7 +15,7 @@ export function PublishedApps() {
       apps={data?.filter((app) => new AppState(app.statuses).isListedAsPublished)}
       emptyLabel={t('published.empty')}
       renderItem={(app, key) =>
-        app ? (
+        app && !readOnly ? (
           <PublishedAppItem
             key={key}
             app={app}
@@ -24,7 +24,7 @@ export function PublishedApps() {
             onDelete={() => void remove(app.id)}
           />
         ) : (
-          <AppCard key={key} app={undefined} actions={null} />
+          <AppCard key={key} className="relative" app={app} href={app && `/published/${app.packageName}`} actions={null} />
         )
       }
     />

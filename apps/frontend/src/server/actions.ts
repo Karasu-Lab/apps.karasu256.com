@@ -29,6 +29,10 @@ export async function loadEditor(id: string): Promise<Reply> {
   return failed ?? { status: app.status, body: { app: app.body, files: files.body } };
 }
 
+export async function loadPublicApps() {
+  return callApi('/api/published');
+}
+
 export async function loadPublicApp(packageName: string) {
   return callApi(`/api/published/${encodeURIComponent(packageName)}`);
 }

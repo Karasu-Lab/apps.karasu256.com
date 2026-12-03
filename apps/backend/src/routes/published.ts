@@ -1,10 +1,22 @@
 import { Authentication, type HttpMethod } from 'access';
-import { downloadSchema, publicAppSchema } from 'contract';
+import { appSummarySchema, downloadSchema, publicAppSchema } from 'contract';
 import { z } from 'zod';
 import { execute } from '../permissions/execute';
-import { DownloadPublicAppPermission, ReadPublicAppPermission } from '../permissions/published';
+import { DownloadPublicAppPermission, ListPublicAppsPermission, ReadPublicAppPermission } from '../permissions/published';
 import { parse } from '../utils/parse';
 import type { Actor, AppContext, IRouteHandler } from './types';
+
+export class PublicAppsHandler implements IRouteHandler {
+  readonly authentication = Authentication.None;
+
+  async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new ListPublicAppsPermission(), request, actor, context);
+  }
+
+  validate(_method: HttpMethod, result: unknown) {
+    return z.array(appSummarySchema).parse(result);
+  }
+}
 
 export class PublicAppHandler implements IRouteHandler {
   readonly authentication = Authentication.None;
