@@ -1,9 +1,8 @@
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import * as asn1js from 'asn1js';
-import * as pkijs from 'pkijs';
+import { generateKey } from 'openpgp';
 import { vi } from 'vitest';
 import { createApp } from '../src/app';
 import { parseEnv } from '../src/config/env';
@@ -84,29 +83,13 @@ export class FakeStorage {
   };
 }
 
-export async function signingMaterial() {
-  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
-    modulusLength: 2048,
-    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    publicKeyEncoding: { type: 'spki', format: 'der' },
-  });
-  const certificate = new pkijs.Certificate();
-  certificate.version = 2;
-  certificate.serialNumber = new asn1js.Integer({ value: 1 });
-  for (const name of [certificate.issuer, certificate.subject]) {
-    name.typesAndValues.push(new pkijs.AttributeTypeAndValue({ type: '2.5.4.3', value: new asn1js.Utf8String({ value: 'test' }) }));
-  }
-  certificate.notBefore.value = new Date('2020-01-01');
-  certificate.notAfter.value = new Date('2049-01-01');
-  certificate.subjectPublicKeyInfo = pkijs.PublicKeyInfo.fromBER(new Uint8Array(publicKey));
-  const der = Buffer.from(privateKey.replace(/-----[^-]+-----|\s/g, ''), 'base64');
-  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
-  await certificate.sign(key, 'SHA-256');
-  const body = Buffer.from(certificate.toSchema(true).toBER()).toString('base64');
-  return { key: privateKey, certificate: `-----BEGIN CERTIFICATE-----\n${body}\n-----END CERTIFICATE-----\n` };
-}
-
-const signing = await signingMaterial();
+const gpg = await generateKey({
+  type: 'rsa',
+  rsaBits: 2048,
+  userIDs: [{ name: 'test' }],
+  passphrase: 'test-passphrase',
+  format: 'armored',
+});
 
 export const testEnv = {
   APP_ENV: 'local',
@@ -122,8 +105,9 @@ export const testEnv = {
   STORAGE_BUCKET: 'bucket',
   STORAGE_ACCESS_KEY_ID: 'access',
   STORAGE_SECRET_ACCESS_KEY: 'secret',
-  REPO_SIGNING_KEY: signing.key,
-  REPO_SIGNING_CERT: signing.certificate,
+  APPS_SECRET: 'test-apps-secret-test-apps-secret',
+  GPG_PRIVATE_KEY: Buffer.from(gpg.privateKey).toString('base64'),
+  GPG_KEY_PASS: 'test-passphrase',
 };
 
 function mockProvider() {
