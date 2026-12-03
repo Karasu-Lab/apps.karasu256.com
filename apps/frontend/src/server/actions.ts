@@ -64,7 +64,7 @@ export async function completeIcon(id: string) {
   return callApi(appPath(id, '/icon/complete'), { method: 'POST' });
 }
 
-export async function createToken(input: { name: string; methods: string[]; expiresInDays?: number }) {
+export async function createToken(input: { name: string; methods: string[]; expiresAt?: number }) {
   return callApi('/api/tokens', { method: 'POST', body: input });
 }
 

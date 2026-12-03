@@ -114,8 +114,7 @@ export function createApp(dependencies: Dependencies) {
     .post('/api/tokens', async ({ request, body }) => {
       const userId = await user(request);
       const input = parse(createTokenSchema, body);
-      const expiresAt = input.expiresInDays ? Date.now() + input.expiresInDays * 24 * 60 * 60 * 1000 : null;
-      return accounts.createToken(userId, input.name, encodeMethods(input.methods), expiresAt);
+      return accounts.createToken(userId, input.name, encodeMethods(input.methods), input.expiresAt ?? null);
     })
     .delete('/api/tokens/:id', async ({ request, params }) => {
       if (!(await accounts.revokeToken(await user(request), params.id))) throw new AppError(ErrorCode.NOT_FOUND);

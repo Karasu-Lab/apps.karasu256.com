@@ -68,7 +68,10 @@ export type AppMetadata = z.infer<typeof appMetadataSchema>;
 export const createTokenSchema = z.object({
   name: z.string().min(1).max(100),
   methods: z.array(z.enum(METHODS as [Method, ...Method[]])).min(1),
-  expiresInDays: z.int().positive().max(365).optional(),
+  expiresAt: z
+    .int()
+    .refine((value) => value > Date.now(), 'Expiration must be in the future')
+    .optional(),
 });
 
 export const createFingerprintSchema = z.object({
