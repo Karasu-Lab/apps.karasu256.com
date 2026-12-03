@@ -1,4 +1,6 @@
 import { InternalError, UnauthorizedError } from 'contract';
+import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { I18nProvider } from 'next-i18next/client';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
@@ -9,10 +11,19 @@ import { MenuDrawerProvider } from '@/providers/menu-drawer';
 import { loadSession } from '@/server/session';
 import './globals.css';
 
-export async function generateMetadata() {
+export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT('common');
-  return { title: t('title') };
+  const incoming = await headers();
+  return {
+    metadataBase: new URL(`${incoming.get('x-forwarded-proto') ?? 'https'}://${incoming.get('host')}`),
+    title: t('title'),
+    description: t('description'),
+    openGraph: { siteName: t('title'), type: 'website' },
+    twitter: { card: 'summary' },
+  };
 }
+
+export const viewport: Viewport = { themeColor: '#5C5CAE' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { i18n, lng } = await getT('common');

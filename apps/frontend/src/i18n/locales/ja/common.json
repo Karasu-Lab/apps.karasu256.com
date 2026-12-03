@@ -1,5 +1,6 @@
 {
   "title": "アプリレポジトリ",
+  "description": "Karasu Lab の Android アプリを配布するレポジトリです。",
   "accountMenu": "アカウントメニュー",
   "menu": "メニュー",
   "signingOut": "サインアウトしています…",
@@ -38,6 +39,8 @@
     "license": "ライセンス",
     "webSite": "Web サイト",
     "sourceCode": "ソースコード",
+    "themeColor": "テーマカラー",
+    "noThemeColor": "指定なし",
     "icon": "アイコン (PNG)",
     "visibility": "公開する",
     "files": "アップロード済みファイル",

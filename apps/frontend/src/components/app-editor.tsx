@@ -6,6 +6,7 @@ import { ConfirmDelete } from '@/components/confirm-delete';
 import { LinkButton } from '@/components/link-button';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ColorPicker } from '@/components/ui/color-picker';
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -58,6 +59,16 @@ export function AppEditor({ id }: { id: string }) {
                   <Input id={field} name={field} type={field === 'license' ? 'text' : 'url'} disabled={busy} defaultValue={app?.metadata[field]} />
                 </Field>
               ))}
+              <Field>
+                <FieldLabel htmlFor="themeColor">{t('app.themeColor')}</FieldLabel>
+                <ColorPicker
+                  id="themeColor"
+                  name="themeColor"
+                  defaultValue={app?.metadata.themeColor}
+                  clearLabel={t('app.noThemeColor')}
+                  disabled={busy}
+                />
+              </Field>
               <Button type="submit" disabled={busy}>
                 {t('actions.save')}
               </Button>
