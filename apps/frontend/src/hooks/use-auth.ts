@@ -18,7 +18,7 @@ export function useAuth(apiUrl: string) {
         onSuccess?.();
       } catch (error) {
         const failure = error instanceof AppError ? error : new AppError(ErrorCode.CONNECTION, { cause: error });
-        console.error(failure);
+        if (failure.loggable) console.error(failure);
         report(failure.code);
       }
     });
