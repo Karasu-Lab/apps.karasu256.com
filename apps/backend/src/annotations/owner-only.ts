@@ -1,5 +1,6 @@
 import { NotFoundError } from 'contract';
-import type { Actor, AppContext, Handle } from '../routes/types';
+import type { Actor, AppContext } from '../routes/types';
+import { decorate } from './decorate';
 
 type Resource = 'app' | 'package' | 'release' | 'token' | 'signing';
 
@@ -22,23 +23,12 @@ async function owns(resource: Resource, { userId, grant }: Actor, { params, data
   }
 }
 
-function guard(resource: Resource, handle: Handle): Handle {
-  return async function (this: unknown, request, actor, context) {
-    if (!(await owns(resource, actor, context))) throw new NotFoundError();
-    return handle.call(this, request, actor, context);
-  };
-}
-
 export function OwnerOnly(resource: Resource) {
-  return (target: object, _key?: string, descriptor?: TypedPropertyDescriptor<Handle>) => {
-    if (descriptor) {
-      descriptor.value = guard(resource, descriptor.value!);
-      return;
-    }
-    const { prototype } = target as { prototype: object };
-    for (const method of ['GET', 'PUT', 'PATCH', 'POST', 'DELETE']) {
-      const handle: Handle | undefined = Reflect.get(prototype, method);
-      if (handle) Reflect.set(prototype, method, guard(resource, handle));
-    }
-  };
+  return decorate(
+    (handle) =>
+      async function (this: unknown, request, actor, context) {
+        if (!(await owns(resource, actor, context))) throw new NotFoundError();
+        return handle.call(this, request, actor, context);
+      }
+  );
 }

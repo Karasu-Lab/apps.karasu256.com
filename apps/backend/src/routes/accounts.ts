@@ -8,6 +8,7 @@ import {
   updateTokenSchema,
 } from 'contract';
 import { z } from 'zod';
+import { APIKeyUnaccessable } from '../annotations/api-key-unaccessable';
 import { OwnerOnly } from '../annotations/owner-only';
 import {
   CreateSigningPermission,
@@ -38,6 +39,7 @@ export class ProfileHandler implements IRouteHandler {
   }
 }
 
+@APIKeyUnaccessable()
 export class TokensHandler implements IRouteHandler {
   readonly authentication = 'session';
 
@@ -54,6 +56,7 @@ export class TokensHandler implements IRouteHandler {
   }
 }
 
+@APIKeyUnaccessable()
 @OwnerOnly('token')
 export class TokenHandler implements IRouteHandler {
   readonly authentication = 'session';
