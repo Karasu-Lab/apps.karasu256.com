@@ -58,7 +58,6 @@ export const errorLogSchema = z
     const source = origin.stack
       ?.split('\n')
       .map((line) => line.trim())
-      .find((line) => line.startsWith('at '))
-      ?.slice(3);
+      .find((line) => line.startsWith('at '));
     return { source, ...entry };
   });

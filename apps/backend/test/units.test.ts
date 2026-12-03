@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { generateKey } from 'openpgp';
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '../src/config/env';
 import { signedJar } from '../src/fdroid/jar';
@@ -34,6 +35,22 @@ describe('SigV4', () => {
     expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
     expect(presign(credentials, { ...options, headers: { 'content-length': '3' } })).toBe(url.toString());
     expect(presign(credentials, { ...options, headers: { 'content-length': '4' } })).not.toBe(url.toString());
+  });
+});
+
+describe('signing key', () => {
+  it('accepts a base64 encoded binary export of the GPG key', async () => {
+    const { privateKey } = await generateKey({
+      type: 'rsa',
+      rsaBits: 2048,
+      userIDs: [{ name: 'test' }],
+      passphrase: 'test-passphrase',
+      format: 'binary',
+    });
+    const encoded = Buffer.from(privateKey).toString('base64');
+    await expect(deriveSigningKey(encoded, 'test-passphrase')).resolves.toMatchObject({
+      certificate: expect.stringContaining('BEGIN CERTIFICATE'),
+    });
   });
 });
 

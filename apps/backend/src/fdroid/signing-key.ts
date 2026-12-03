@@ -36,7 +36,11 @@ function toJwk({ n, e, d, p, q, u }: RsaParams) {
 }
 
 export async function deriveSigningKey(encodedKey: string, passphrase: string, validDays = 10000): Promise<SigningKey> {
-  const locked = await readPrivateKey({ armoredKey: Buffer.from(encodedKey, 'base64').toString('utf8') });
+  const decoded = Buffer.from(encodedKey, 'base64');
+  const armored = decoded.toString('utf8').trimStart();
+  const locked = armored.startsWith('-----BEGIN')
+    ? await readPrivateKey({ armoredKey: armored })
+    : await readPrivateKey({ binaryKey: new Uint8Array(decoded) });
   const gpg = locked.isDecrypted() ? locked : await decryptKey({ privateKey: locked, passphrase });
   if (!gpg.getAlgorithmInfo().algorithm.startsWith('rsa')) throw new Error('GPG_PRIVATE_KEY must be an RSA key');
 
