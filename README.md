@@ -30,7 +30,7 @@ pnpm format
    gpg --armor --export-secret-keys "repository" | base64 -w 0
    ```
 
-4. Set the secrets `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `APPS_SECRET`, `GPG_PRIVATE_KEY`, `GPG_KEY_PASS`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY` in the GitHub environment (`production` or `preview`). `APPS_SECRET` needs at least 32 characters, for example the output of `openssl rand -base64 48`.
+4. Set the secrets `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `APPS_SECRET`, `GPG_PRIVATE_KEY`, `GPG_KEY_PASS`, `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY` in the GitHub environment (`production` or `preview`). `APPS_SECRET` needs at least 32 characters, for example the output of `openssl rand -base64 48`.
 5. Allow browser uploads on the bucket with `r2-cors.json`, replacing the origin for the environment.
 
 The repository signs its index with the RSA key of `GPG_PRIVATE_KEY`. On first use, the private key is stored in the `repo_signing` table of D1, encrypted with AES-256-GCM using a key derived from `APPS_SECRET`, together with its certificate. Back up these secrets: clients pin the certificate, and signing fails if `GPG_PRIVATE_KEY` or `APPS_SECRET` no longer matches the stored data.
