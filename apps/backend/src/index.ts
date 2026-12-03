@@ -1,6 +1,8 @@
-import { createApp, createServices } from './app';
+import { createApp } from './app';
 import { parseEnv } from './config/env';
 import { migrate } from './lib/migrate';
+import { cleanupStaleReleases } from './permissions/actions/deploys';
+import { createServices } from './utils/create-services';
 
 type Bindings = Record<string, unknown> & { DB: D1Database; BUCKET: R2Bucket };
 
@@ -20,6 +22,6 @@ export default {
     return createApp(await dependencies(env))(request);
   },
   async scheduled(_controller: ScheduledController, env: Bindings) {
-    await createServices(await dependencies(env)).apps.cleanup();
+    await cleanupStaleReleases(createServices(await dependencies(env)));
   },
 } satisfies ExportedHandler<Bindings>;
