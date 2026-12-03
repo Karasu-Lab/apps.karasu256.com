@@ -1,10 +1,12 @@
-import { createFingerprintSchema, createTokenSchema, deployTokenSchema, fingerprintSchema, profileSchema } from 'contract';
+import { appSigningSchema, createFingerprintSchema, createTokenSchema, deployTokenSchema, profileSchema, updateFingerprintSchema } from 'contract';
 import { z } from 'zod';
 import { OwnerOnly } from '../annotations/owner-only';
 import {
   CreateSigningPermission,
   CreateTokenPermission,
+  DeleteFingerprintPermission,
   DeleteSigningPermission,
+  UpdateFingerprintPermission,
   ListSigningPermission,
   ListTokensPermission,
   ReadProfilePermission,
@@ -68,7 +70,24 @@ export class SigningListHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'POST' ? fingerprintSchema.parse(result) : z.array(fingerprintSchema).parse(result);
+    return method === 'POST' ? appSigningSchema.parse(result) : z.array(appSigningSchema).parse(result);
+  }
+}
+
+@OwnerOnly('signing')
+export class SigningFingerprintHandler implements IRouteHandler {
+  readonly authentication = 'session';
+
+  async PUT(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new UpdateFingerprintPermission(), request, actor, { ...context, data: parse(updateFingerprintSchema, context.data) });
+  }
+
+  async DELETE(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new DeleteFingerprintPermission(), request, actor, context);
+  }
+
+  validate(_method: HttpMethod, result: unknown) {
+    return appSigningSchema.parse(result);
   }
 }
 
@@ -85,6 +104,6 @@ export class SigningHandler implements IRouteHandler {
   }
 
   validate(method: HttpMethod, result: unknown) {
-    return method === 'DELETE' ? z.object({ ok: z.literal(true) }).parse(result) : fingerprintSchema.parse(result);
+    return method === 'DELETE' ? z.object({ ok: z.literal(true) }).parse(result) : appSigningSchema.parse(result);
   }
 }

@@ -17,9 +17,9 @@ type DeployInput = z.output<typeof deployRequestSchema>;
 export class CreateDeployAction implements IPermissionAction<DeployInput, unknown> {
   async execute({ userId, grant }: Actor, { data, services }: AppContext<DeployInput>) {
     const { accounts, apps, storage } = services;
-    const fingerprint = await accounts.findFingerprint(userId, data.packageName);
-    if (!fingerprint) throw new SigningNotRegisteredError();
-    if (fingerprint.sha1 !== data.signer.sha1 || fingerprint.sha256 !== data.signer.sha256) throw new SigningMismatchError();
+    const fingerprints = (await accounts.findSigning(userId, data.packageName))?.fingerprints ?? [];
+    if (fingerprints.length === 0) throw new SigningNotRegisteredError();
+    if (!fingerprints.some(({ sha1, sha256 }) => sha1 === data.signer.sha1 && sha256 === data.signer.sha256)) throw new SigningMismatchError();
 
     const app =
       (await apps.findByPackage(data.packageName)) ??

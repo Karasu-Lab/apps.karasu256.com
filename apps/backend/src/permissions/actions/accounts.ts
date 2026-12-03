@@ -1,4 +1,11 @@
-import { type createFingerprintSchema, type createTokenSchema, encodeMethods, NotFoundError, PackageRegisteredError } from 'contract';
+import {
+  type createFingerprintSchema,
+  type createTokenSchema,
+  encodeMethods,
+  type Fingerprint,
+  NotFoundError,
+  PackageRegisteredError,
+} from 'contract';
 import type { z } from 'zod';
 import type { Actor, AppContext } from '../../routes/types';
 import type { IPermissionAction } from '../types';
@@ -35,27 +42,56 @@ export class RevokeTokenAction implements IPermissionAction<unknown, unknown> {
 
 export class ListSigningAction implements IPermissionAction<unknown, unknown> {
   async execute({ userId }: Actor, { services }: AppContext<unknown>) {
-    return services.accounts.listFingerprints(userId);
+    return services.accounts.listSigning(userId);
   }
 }
 
 export class CreateSigningAction implements IPermissionAction<SigningInput, unknown> {
-  async execute({ userId }: Actor, { data, services }: AppContext<SigningInput>) {
-    const app = await services.apps.findByPackage(data.packageName);
-    if ((app && app.ownerId !== userId) || !(await services.accounts.saveFingerprint(userId, data))) throw new PackageRegisteredError();
-    return data;
+  async execute({ userId }: Actor, { data: { packageName, ...fingerprint }, services }: AppContext<SigningInput>) {
+    const app = await services.apps.findByPackage(packageName);
+    const current = (await services.accounts.findSigning(userId, packageName))?.fingerprints ?? [];
+    const signing = { packageName, fingerprints: [...current.filter(({ sha256 }) => sha256 !== fingerprint.sha256), fingerprint] };
+    if ((app && app.ownerId !== userId) || !(await services.accounts.saveSigning(userId, signing))) throw new PackageRegisteredError();
+    return signing;
+  }
+}
+
+export class UpdateFingerprintAction implements IPermissionAction<Fingerprint, unknown> {
+  async execute({ userId }: Actor, { params, data, services }: AppContext<Fingerprint>) {
+    const { packageName, fingerprints } = (await services.accounts.findSigning(userId, params.packageName))!;
+    const target = decodeURIComponent(params.sha256);
+    if (!fingerprints.some(({ sha256 }) => sha256 === target)) throw new NotFoundError();
+    const signing = {
+      packageName,
+      fingerprints: fingerprints
+        .filter(({ sha256 }) => sha256 === target || sha256 !== data.sha256)
+        .map((fingerprint) => (fingerprint.sha256 === target ? data : fingerprint)),
+    };
+    await services.accounts.saveSigning(userId, signing);
+    return signing;
+  }
+}
+
+export class DeleteFingerprintAction implements IPermissionAction<unknown, unknown> {
+  async execute({ userId }: Actor, { params, services }: AppContext<unknown>) {
+    const { packageName, fingerprints } = (await services.accounts.findSigning(userId, params.packageName))!;
+    const target = decodeURIComponent(params.sha256);
+    if (!fingerprints.some(({ sha256 }) => sha256 === target)) throw new NotFoundError();
+    const signing = { packageName, fingerprints: fingerprints.filter(({ sha256 }) => sha256 !== target) };
+    await services.accounts.saveSigning(userId, signing);
+    return signing;
   }
 }
 
 export class ReadSigningAction implements IPermissionAction<unknown, unknown> {
   async execute({ userId }: Actor, { params, services }: AppContext<unknown>) {
-    return services.accounts.findFingerprint(userId, params.packageName);
+    return services.accounts.findSigning(userId, params.packageName);
   }
 }
 
 export class DeleteSigningAction implements IPermissionAction<unknown, unknown> {
   async execute({ userId }: Actor, { params, services }: AppContext<unknown>) {
-    await services.accounts.removeFingerprint(userId, params.packageName);
+    await services.accounts.removeSigning(userId, params.packageName);
     return { ok: true };
   }
 }

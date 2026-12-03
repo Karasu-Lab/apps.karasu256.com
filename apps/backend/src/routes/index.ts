@@ -1,5 +1,5 @@
 import { REPO_PATH } from '../fdroid/repository';
-import { ProfileHandler, SigningHandler, SigningListHandler, TokenHandler, TokensHandler } from './accounts';
+import { ProfileHandler, SigningFingerprintHandler, SigningHandler, SigningListHandler, TokenHandler, TokensHandler } from './accounts';
 import { AppHandler, AppsHandler, PublishHandler, UnpublishHandler } from './apps';
 import { DeployCompletionHandler, DeployHandler } from './deploys';
 import { FileHandler, FilesHandler, IconCompletionHandler, IconHandler } from './files';
@@ -22,6 +22,7 @@ export const routes: [string, IRouteHandler][] = [
   ['/api/tokens/:id', new TokenHandler()],
   ['/api/signing', new SigningListHandler()],
   ['/api/signing/:packageName', new SigningHandler()],
+  ['/api/signing/:packageName/:sha256', new SigningFingerprintHandler()],
   ['/api/repo', new RepoHandler()],
   [`${REPO_PATH}/*`, new RepoFileHandler()],
 ];
