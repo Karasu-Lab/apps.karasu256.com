@@ -46,6 +46,8 @@
   "settings": {
     "language": "Language",
     "api": "API settings",
+    "apiKeys": "API keys",
+    "noApiKeys": "No API keys yet.",
     "tokens": "Deploy tokens",
     "tokenName": "Token name",
     "methods": "Allowed HTTP methods",
