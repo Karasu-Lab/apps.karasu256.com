@@ -1,6 +1,7 @@
 'use client';
 
 import { useT } from 'next-i18next/client';
+import { useState } from 'react';
 import { TokenDialog } from '@/components/token-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +11,7 @@ import { useTokenActions } from '@/hooks/use-settings';
 export function TokenManager() {
   const { t } = useT('common');
   const { busy, secret, create, dismissSecret } = useTokenActions();
+  const [creating, setCreating] = useState(false);
 
   return (
     <>
@@ -19,7 +21,10 @@ export function TokenManager() {
           <CardDescription>{t('settings.methodsHint')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <TokenDialog trigger={<Button disabled={busy}>{t('settings.tokens')}</Button>} title={t('settings.tokens')} busy={busy} onSubmit={create} />
+          <Button disabled={busy} onClick={() => setCreating(true)}>
+            {t('settings.tokens')}
+          </Button>
+          <TokenDialog open={creating} onOpenChange={setCreating} title={t('settings.tokens')} busy={busy} onSubmit={create} />
         </CardContent>
       </Card>
       <Dialog open={secret !== undefined} onOpenChange={(open) => !open && dismissSecret()}>

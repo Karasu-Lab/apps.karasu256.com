@@ -1,10 +1,8 @@
 'use client';
 
 import { useT } from 'next-i18next/client';
-import { ConfirmDelete } from '@/components/confirm-delete';
-import { TokenDialog } from '@/components/token-dialog';
+import { TokenMenu } from '@/components/token-menu';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -42,20 +40,12 @@ export function ApiKeyList() {
                 {token.revokedAt ? (
                   <Badge variant="secondary">{t('settings.revoked')}</Badge>
                 ) : (
-                  <>
-                    <TokenDialog
-                      trigger={
-                        <Button variant="outline" size="sm" disabled={busy}>
-                          {t('actions.edit')}
-                        </Button>
-                      }
-                      title={t('actions.edit')}
-                      token={token}
-                      busy={busy}
-                      onSubmit={({ name, permissions }) => update(token.id, { name, permissions })}
-                    />
-                    <ConfirmDelete label={t('actions.revoke')} disabled={busy} onConfirm={() => void revoke(token.id)} />
-                  </>
+                  <TokenMenu
+                    token={token}
+                    busy={busy}
+                    onUpdate={({ name, permissions }) => update(token.id, { name, permissions })}
+                    onRevoke={() => void revoke(token.id)}
+                  />
                 )}
               </ItemActions>
             </Item>
