@@ -1,4 +1,4 @@
-import { AppError, ErrorCode } from 'contract';
+import { AppError, ErrorCode, errorLogSchema } from 'contract';
 import { headers } from 'next/headers';
 import { apiBinding, parseEnv } from '@/config/env';
 import type { Reply } from '@/lib/reply';
@@ -21,7 +21,7 @@ export async function callApi(path: string, { method = 'GET', body }: { method?:
     return { status: response.status, body: await response.json() };
   } catch (error) {
     const failure = new AppError(ErrorCode.INTERNAL, { cause: error });
-    console.error(`${failure.message} ${method} ${path} at server/api.ts callApi`, failure);
+    console.error(errorLogSchema.parse({ method, path, error: failure }));
     return { status: failure.status, body: { error: failure.code } };
   }
 }

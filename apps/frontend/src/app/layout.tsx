@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     profile = readReply(reply, profileSchema);
   } catch (error) {
     failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
-    if (reply.status < 300) console.error(`${failure.message} at app/layout.tsx RootLayout`, failure);
+    if (reply.status < 300) console.error(failure);
   }
 
   return (

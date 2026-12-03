@@ -25,8 +25,7 @@ export class AppError extends Error {
     readonly code: number,
     options?: ErrorOptions
   ) {
-    const label = Object.entries(ErrorCode).find(([, value]) => value === code)?.[0];
-    super(`${label} 0x${code.toString(16)}`, options);
+    super(Object.entries(ErrorCode).find(([, value]) => value === code)?.[0], options);
     this.name = 'AppError';
   }
 
@@ -36,3 +35,30 @@ export class AppError extends Error {
 }
 
 export const errorBodySchema = z.object({ error: z.number() });
+
+export type SerializedError = { name: string; message: string; code?: number; stack?: string; cause?: unknown };
+
+export const errorSchema: z.ZodType<SerializedError> = z.object({
+  name: z.string(),
+  message: z.string(),
+  code: z.number().optional(),
+  stack: z.string().optional(),
+  cause: z.lazy(() => z.union([errorSchema, z.unknown()])).optional(),
+});
+
+export const errorLogSchema = z
+  .object({
+    method: z.string().optional(),
+    path: z.string().optional(),
+    error: errorSchema,
+  })
+  .transform((entry) => {
+    let origin = entry.error;
+    for (let cause = errorSchema.safeParse(origin.cause); cause.success; cause = errorSchema.safeParse(origin.cause)) origin = cause.data;
+    const source = origin.stack
+      ?.split('\n')
+      .map((line) => line.trim())
+      .find((line) => line.startsWith('at '))
+      ?.slice(3);
+    return { source, ...entry };
+  });
