@@ -2,10 +2,8 @@
 
 import { AppState } from 'access';
 import { useT } from 'next-i18next/client';
-import { AppList } from '@/components/app-list';
-import { ConfirmDelete } from '@/components/confirm-delete';
-import { LinkButton } from '@/components/link-button';
-import { Button } from '@/components/ui/button';
+import { DraftAppItem } from '@/components/draft-app-item';
+import { AppCard, AppList } from '@/components/app-list';
 import { useAppListActions } from '@/hooks/use-apps';
 
 export function DraftApps() {
@@ -16,16 +14,13 @@ export function DraftApps() {
     <AppList
       apps={data?.filter((app) => new AppState(app.statuses).isListedAsDraft)}
       emptyLabel={t('drafts.empty')}
-      actions={(app) => (
-        <>
-          <LinkButton href={app && `/drafts/${app.id}/edit`}>{t('actions.edit')}</LinkButton>
-          <LinkButton href={app && `/drafts/${app.id}/preview`}>{t('actions.preview')}</LinkButton>
-          <Button size="sm" disabled={busy || !app || !new AppState(app.statuses).isDraft} onClick={() => app && void setPublished(app.id, true)}>
-            {t('actions.publish')}
-          </Button>
-          <ConfirmDelete disabled={busy} onConfirm={() => app && void remove(app.id)} />
-        </>
-      )}
+      renderItem={(app, key) =>
+        app ? (
+          <DraftAppItem key={key} app={app} busy={busy} onPublish={() => void setPublished(app.id, true)} onDelete={() => void remove(app.id)} />
+        ) : (
+          <AppCard key={key} app={undefined} actions={null} />
+        )
+      }
     />
   );
 }
