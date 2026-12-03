@@ -70,6 +70,10 @@ export const appMetadataSchema = z.object({
   license: z.string().max(100).optional(),
   webSite: z.url({ protocol: /^https?$/ }).optional(),
   sourceCode: z.url({ protocol: /^https?$/ }).optional(),
+  themeColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
 });
 
 export type AppMetadata = z.infer<typeof appMetadataSchema>;

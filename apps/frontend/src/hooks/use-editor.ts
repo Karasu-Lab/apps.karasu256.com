@@ -28,6 +28,7 @@ export function useEditorActions(id: string) {
       license: value('license'),
       webSite: value('webSite'),
       sourceCode: value('sourceCode'),
+      themeColor: value('themeColor'),
     };
     if (await mutate(async () => readReply(await updateMetadata(id, metadata), z.unknown()))) toast.success(t('saved'));
   }
