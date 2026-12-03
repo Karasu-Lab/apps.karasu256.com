@@ -3,7 +3,6 @@ import { I18nProvider } from 'next-i18next/client';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
 import { Shell } from '@/components/shell';
-import { SignInCard } from '@/components/sign-in-card';
 import { Toaster } from '@/components/ui/sonner';
 import { parseEnv } from '@/config/env';
 import { getResources, getT } from '@/i18n/server';
@@ -35,14 +34,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <I18nProvider language={lng} resources={getResources(i18n)}>
           <ErrorDialogProvider>
-            {profile ? (
+            {profile || failure instanceof UnauthorizedError ? (
               <MenuDrawerProvider>
                 <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
                   {children}
                 </Shell>
               </MenuDrawerProvider>
-            ) : failure instanceof UnauthorizedError ? (
-              <SignInCard apiUrl={parseEnv().API_URL} />
             ) : (
               <FatalFailure code={failure?.code ?? new InternalError().code} />
             )}
