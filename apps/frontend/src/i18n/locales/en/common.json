@@ -1,6 +1,7 @@
 {
   "title": "App Repository",
   "accountMenu": "Account menu",
+  "menu": "Menu",
   "signingOut": "Signing out…",
   "tabs": { "published": "Published", "drafts": "Drafts", "apps": "Apps", "settings": "Settings" },
   "registeredApps": { "title": "Apps", "empty": "No apps are registered yet." },
