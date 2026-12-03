@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "apps-karasu256-com",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "apps.karasu256.com", "custom_domain": true }],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "API", "service": "api-apps-karasu256-com" }],
+  "vars": { "API_URL": "https://api-apps.karasu256.com" },
+  "env": {
+    "dev": {
+      "name": "dev-apps-karasu256-com",
+      "routes": [{ "pattern": "dev-apps.karasu256.com", "custom_domain": true }],
+      "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+      "services": [{ "binding": "API", "service": "dev-api-apps-karasu256-com" }],
+      "vars": { "API_URL": "https://dev-api-apps.karasu256.com" },
+    },
+    "local": {
+      "services": [{ "binding": "API", "service": "api-apps-karasu256-com-local" }],
+      "vars": { "API_URL": "http://localhost:8787" },
+    },
+  },
+}

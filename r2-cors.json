@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://apps.karasu256.com"],
+        "methods": ["PUT"],
+        "headers": ["content-type", "x-amz-checksum-sha256"]
+      }
+    }
+  ]
+}
