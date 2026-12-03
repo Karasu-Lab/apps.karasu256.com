@@ -9,6 +9,7 @@ import { parseEnv } from '@/config/env';
 import { getResources, getT } from '@/i18n/server';
 import { readReply } from '@/lib/reply';
 import { ErrorDialogProvider } from '@/providers/error-dialog';
+import { MenuDrawerProvider } from '@/providers/menu-drawer';
 import { loadProfile } from '@/server/actions';
 import './globals.css';
 
@@ -35,9 +36,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <I18nProvider language={lng} resources={getResources(i18n)}>
           <ErrorDialogProvider>
             {profile ? (
-              <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
-                {children}
-              </Shell>
+              <MenuDrawerProvider>
+                <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
+                  {children}
+                </Shell>
+              </MenuDrawerProvider>
             ) : failure instanceof UnauthorizedError ? (
               <SignInCard apiUrl={parseEnv().API_URL} />
             ) : (
