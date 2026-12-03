@@ -19,7 +19,10 @@ export const envSchema = z.object({
   STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
   STORAGE_REGION: z.string().min(1).default('auto'),
   APPS_SECRET: z.string().min(32),
-  GPG_PRIVATE_KEY: z.base64().min(1),
+  GPG_PRIVATE_KEY: z
+    .string()
+    .transform((value) => value.replace(/\s/g, ''))
+    .pipe(z.base64().min(1)),
   GPG_KEY_PASS: z.string().min(1),
 });
 
@@ -29,5 +32,6 @@ export function parseEnv(env: unknown): Config {
   const result = envSchema.safeParse(env);
   if (result.success) return result.data;
   const names = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
-  throw new Error(`Invalid environment variables: ${names.join(', ')}`);
+  const reasons = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+  throw new Error(`Invalid environment variables: ${names.join(', ')} (${reasons.join('; ')})`);
 }
