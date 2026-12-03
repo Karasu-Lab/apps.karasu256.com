@@ -36,9 +36,9 @@ function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
 function respondWithError(request: Request, error: unknown, code: string | number = 'UNKNOWN'): Response {
   const fallback = code === 'NOT_FOUND' ? ErrorCode.NOT_FOUND : code === 'PARSE' ? ErrorCode.INVALID_REQUEST : ErrorCode.INTERNAL;
   const failure = error instanceof AppError ? error : new AppError(fallback, { cause: error });
-  const entry = { method: request.method, path: new URL(request.url).pathname, status: failure.status };
-  if (failure.status >= 500) console.error(entry, failure);
-  else console.warn(entry, failure);
+  const message = `${failure.message} ${request.method} ${new URL(request.url).pathname}`;
+  if (failure.status >= 500) console.error(message, failure);
+  else console.warn(message, failure);
   return Response.json({ error: failure.code }, { status: failure.status });
 }
 
