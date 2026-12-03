@@ -2,9 +2,7 @@ import { InternalError, UnauthorizedError } from 'contract';
 import { I18nProvider } from 'next-i18next/client';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
-import { Shell } from '@/components/shell';
 import { Toaster } from '@/components/ui/sonner';
-import { parseEnv } from '@/config/env';
 import { getResources, getT } from '@/i18n/server';
 import { ErrorDialogProvider } from '@/providers/error-dialog';
 import { MenuDrawerProvider } from '@/providers/menu-drawer';
@@ -27,9 +25,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <ErrorDialogProvider>
             {profile || failure instanceof UnauthorizedError ? (
               <MenuDrawerProvider>
-                <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
-                  {children}
-                </Shell>
+                <div className="flex flex-col gap-6 px-4 py-6">{children}</div>
               </MenuDrawerProvider>
             ) : (
               <FatalFailure code={failure?.code ?? new InternalError().code} />
