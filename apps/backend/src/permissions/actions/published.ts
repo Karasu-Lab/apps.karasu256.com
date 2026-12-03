@@ -4,6 +4,7 @@ import { apkFileName } from '../../fdroid/index-v2';
 import type { Actor, AppContext } from '../../routes/types';
 import type { Services } from '../../utils/create-services';
 import type { IPermissionAction } from '../types';
+import { summarize } from './shared';
 
 async function latestPublished({ apps }: Services, packageName: string) {
   const app = await apps.findByPackage(packageName);
@@ -11,6 +12,15 @@ async function latestPublished({ apps }: Services, packageName: string) {
   const release = (await apps.releases(app.id)).find((candidate) => isLive(candidate) && candidate.publishedAt !== null);
   if (!release) throw new NotFoundError();
   return { app, release };
+}
+
+export class ListPublicAppsAction implements IPermissionAction<unknown, unknown> {
+  async execute(_actor: Actor, { services }: AppContext<unknown>) {
+    return (await services.apps.listPublished()).map((app) => ({
+      ...summarize(app),
+      iconUrl: app.icon ? services.storage.presignDownload(app.icon.key) : undefined,
+    }));
+  }
 }
 
 export class ReadPublicAppAction implements IPermissionAction<unknown, unknown> {

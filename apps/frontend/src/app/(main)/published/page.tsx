@@ -1,26 +1,25 @@
 import { PublishedApps } from '@/components/published-apps';
 import { RepositoryCard } from '@/components/repository-card';
-import { RequireSession } from '@/components/require-session';
 import { SigningPrompt } from '@/components/signing-prompt';
 import { AppsProvider, FingerprintsProvider, RepoProvider } from '@/providers/resources';
-import { loadApps, loadFingerprints, loadRepo } from '@/server/actions';
+import { loadApps, loadFingerprints, loadPublicApps, loadRepo } from '@/server/actions';
+import { loadSession } from '@/server/session';
 
-export default function PublishedPage() {
+export default async function PublishedPage() {
+  const { profile } = await loadSession();
   return (
     <>
-      <RequireSession fallback={null}>
+      {profile && (
         <FingerprintsProvider load={loadFingerprints}>
           <SigningPrompt />
         </FingerprintsProvider>
-      </RequireSession>
+      )}
       <RepoProvider load={loadRepo}>
         <RepositoryCard />
       </RepoProvider>
-      <RequireSession>
-        <AppsProvider load={loadApps}>
-          <PublishedApps />
-        </AppsProvider>
-      </RequireSession>
+      <AppsProvider load={profile ? loadApps : loadPublicApps}>
+        <PublishedApps readOnly={!profile} />
+      </AppsProvider>
     </>
   );
 }

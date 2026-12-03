@@ -107,6 +107,7 @@ export const appSummarySchema = z.object({
   statuses: appStatusesSchema,
   metadata: appMetadataSchema,
   hasIcon: z.boolean(),
+  iconUrl: z.string().optional(),
   updatedAt: z.number(),
 });
 
