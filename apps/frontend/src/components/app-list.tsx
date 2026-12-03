@@ -3,7 +3,7 @@
 import type { AppSummary } from 'contract';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
-import { StatusBadges } from '@/components/status-badges';
+import { AppIcon } from '@/components/app-icon';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -38,9 +38,11 @@ export function AppCard({ app, href, actions, ...props }: AppCardProps) {
               <Skeleton className="h-4 w-48" />
             </>
           )}
-          <StatusBadges statuses={app?.statuses} />
         </div>
-        <div className="relative flex items-center gap-2">{actions}</div>
+        <div className="relative flex items-center gap-2">
+          {actions}
+          <AppIcon app={app} />
+        </div>
       </CardContent>
     </Card>
   );
