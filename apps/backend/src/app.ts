@@ -7,6 +7,7 @@ import {
   deployRequestSchema,
   encodeMethods,
   ErrorCode,
+  errorLogSchema,
   iconUploadSchema,
 } from 'contract';
 import { Elysia } from 'elysia';
@@ -36,9 +37,9 @@ function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
 function respondWithError(request: Request, error: unknown, code: string | number = 'UNKNOWN'): Response {
   const fallback = code === 'NOT_FOUND' ? ErrorCode.NOT_FOUND : code === 'PARSE' ? ErrorCode.INVALID_REQUEST : ErrorCode.INTERNAL;
   const failure = error instanceof AppError ? error : new AppError(fallback, { cause: error });
-  const message = `${failure.message} ${request.method} ${new URL(request.url).pathname}`;
-  if (failure.status >= 500) console.error(message, failure);
-  else console.warn(message, failure);
+  const entry = errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error: failure });
+  if (failure.status >= 500) console.error(entry);
+  else console.warn(entry);
   return Response.json({ error: failure.code }, { status: failure.status });
 }
 
@@ -158,7 +159,9 @@ export function createApp(dependencies: Dependencies) {
     try {
       const response = await (isAuth ? auth.handler(request) : elysia.handle(request));
       if (isAuth && response.status >= 400) {
-        console.error({ method: request.method, path: new URL(request.url).pathname, status: response.status }, await response.clone().text());
+        const cause = { status: response.status, body: await response.clone().text() };
+        const error = new AppError(ErrorCode.INTERNAL, { cause });
+        console.error(errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error }));
       }
       return withCors(request, response);
     } catch (error) {

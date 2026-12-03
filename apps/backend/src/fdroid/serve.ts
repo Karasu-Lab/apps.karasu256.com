@@ -33,8 +33,10 @@ export async function serveRepoFile(
     if (value) headers.set(header, value);
   }
   const upstream = await fetcher(url, { method: request.method, headers });
-  if (upstream.status >= 400) console.error({ name, status: upstream.status }, await upstream.clone().text());
-  if (upstream.status === 404) throw new AppError(ErrorCode.NOT_FOUND);
+  if (upstream.status >= 400) {
+    const cause = { name, status: upstream.status, body: await upstream.text() };
+    throw new AppError(upstream.status === 404 ? ErrorCode.NOT_FOUND : ErrorCode.INTERNAL, { cause });
+  }
 
   const responseHeaders = new Headers();
   for (const header of ['content-length', 'content-range', 'content-type', 'accept-ranges', 'etag', 'last-modified']) {
