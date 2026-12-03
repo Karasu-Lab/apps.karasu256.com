@@ -5,7 +5,6 @@ import { HeaderMenu } from '@/components/header-menu';
 import { LanguageMenu } from '@/components/language-menu';
 import { SectionTabs } from '@/components/section-tabs';
 import { SignInButton } from '@/components/sign-in-button';
-import { SignInCard } from '@/components/sign-in-card';
 import { getT } from '@/i18n/server';
 
 type ShellProps = { profile: Profile | undefined; apiUrl: string; accountsUrl: string; children: ReactNode };
@@ -26,7 +25,7 @@ export async function Shell({ profile, apiUrl, accountsUrl, children }: ShellPro
         </div>
       </header>
       {profile && <SectionTabs />}
-      <main className="flex flex-col gap-4">{profile ? children : <SignInCard apiUrl={apiUrl} />}</main>
+      <main className="flex flex-col gap-4">{children}</main>
     </div>
   );
 }
