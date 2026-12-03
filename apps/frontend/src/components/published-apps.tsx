@@ -2,7 +2,7 @@
 
 import { AppState } from 'access';
 import { useT } from 'next-i18next/client';
-import { AppList } from '@/components/app-list';
+import { AppCard, AppList } from '@/components/app-list';
 import { ConfirmDelete } from '@/components/confirm-delete';
 import { LinkButton } from '@/components/link-button';
 import { Label } from '@/components/ui/label';
@@ -17,19 +17,25 @@ export function PublishedApps() {
     <AppList
       apps={data?.filter((app) => new AppState(app.statuses).isListedAsPublished)}
       emptyLabel={t('published.empty')}
-      actions={(app) => (
-        <>
-          <Label>
-            <Switch
-              disabled={busy}
-              checked={app !== undefined && new AppState(app.statuses).isPublished}
-              onCheckedChange={(checked) => app && void setPublished(app.id, checked)}
-            />
-            {t('app.visibility')}
-          </Label>
-          <LinkButton href={app && `/drafts/${app.id}/edit`}>{t('actions.edit')}</LinkButton>
-          <ConfirmDelete disabled={busy} onConfirm={() => app && void remove(app.id)} />
-        </>
+      renderItem={(app, key) => (
+        <AppCard
+          key={key}
+          app={app}
+          actions={
+            <>
+              <Label>
+                <Switch
+                  disabled={busy}
+                  checked={app !== undefined && new AppState(app.statuses).isPublished}
+                  onCheckedChange={(checked) => app && void setPublished(app.id, checked)}
+                />
+                {t('app.visibility')}
+              </Label>
+              <LinkButton href={app && `/drafts/${app.id}/edit`}>{t('actions.edit')}</LinkButton>
+              <ConfirmDelete disabled={busy} onConfirm={() => app && void remove(app.id)} />
+            </>
+          }
+        />
       )}
     />
   );
