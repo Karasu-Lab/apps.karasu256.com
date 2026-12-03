@@ -25,7 +25,8 @@ export class AppError extends Error {
     readonly code: number,
     options?: ErrorOptions
   ) {
-    super(`0x${code.toString(16)}`, options);
+    const label = Object.entries(ErrorCode).find(([, value]) => value === code)?.[0];
+    super(`${label} 0x${code.toString(16)}`, options);
     this.name = 'AppError';
   }
 

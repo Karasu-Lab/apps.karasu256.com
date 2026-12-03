@@ -2,7 +2,8 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { z } from 'zod';
 
 export function parseEnv(env: unknown = process.env) {
-  const result = z.object({ API_URL: z.url().transform((value) => value.replace(/\/$/, '')) }).safeParse(env);
+  const url = z.url().transform((value) => value.replace(/\/$/, ''));
+  const result = z.object({ API_URL: url, ACCOUNTS_URL: url }).safeParse(env);
   if (result.success) return result.data;
   const names = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
   throw new Error(`Invalid environment variables: ${names.join(', ')}`);

@@ -1,5 +1,7 @@
 {
   "title": "App Repository",
+  "accountMenu": "Account menu",
+  "signingOut": "Signing out…",
   "tabs": { "published": "Published", "drafts": "Drafts", "settings": "Settings" },
   "signIn": { "title": "Sign in required", "description": "Sign in to manage your apps.", "action": "Sign in with Karasu Lab" },
   "actions": {

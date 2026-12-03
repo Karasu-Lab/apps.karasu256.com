@@ -1,10 +1,11 @@
+import { withUi } from '@karasu-lab/ui/next';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
 
 if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev({ environment: 'local' });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['contract'],
+  transpilePackages: ['contract', '@karasu-lab/ui'],
 };
 
-export default nextConfig;
+export default withUi(nextConfig);

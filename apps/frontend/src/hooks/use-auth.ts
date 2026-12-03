@@ -34,7 +34,7 @@ export function useAuth(apiUrl: string) {
     signOut: () =>
       run(
         () => client.signOut(),
-        () => window.location.reload()
+        () => window.location.replace('/')
       ),
   };
 }

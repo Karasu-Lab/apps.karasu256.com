@@ -1,5 +1,7 @@
 {
   "title": "アプリレポジトリ",
+  "accountMenu": "アカウントメニュー",
+  "signingOut": "サインアウトしています…",
   "tabs": { "published": "公開済み", "drafts": "ドラフト", "settings": "設定" },
   "signIn": { "title": "サインインが必要です", "description": "アプリを管理するにはサインインしてください。", "action": "Karasu Lab でサインイン" },
   "actions": {

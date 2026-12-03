@@ -21,11 +21,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const { i18n, lng } = await getT('common');
   let profile: Profile | undefined;
   let failure: AppError | undefined;
+  const reply = await loadProfile();
   try {
-    profile = readReply(await loadProfile(), profileSchema);
+    profile = readReply(reply, profileSchema);
   } catch (error) {
     failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
-    if (failure.code !== ErrorCode.UNAUTHORIZED) console.error(failure);
+    if (reply.status < 300) console.error(`${failure.message} at app/layout.tsx RootLayout`, failure);
   }
 
   return (
@@ -34,7 +35,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <I18nProvider language={lng} resources={getResources(i18n)}>
           <ErrorDialogProvider>
             {profile ? (
-              <Shell userName={profile.name}>{children}</Shell>
+              <Shell profile={profile} apiUrl={parseEnv().API_URL} accountsUrl={parseEnv().ACCOUNTS_URL}>
+                {children}
+              </Shell>
             ) : failure?.code === ErrorCode.UNAUTHORIZED ? (
               <SignInCard apiUrl={parseEnv().API_URL} />
             ) : (

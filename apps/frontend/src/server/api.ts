@@ -1,4 +1,4 @@
-import { AppError, ErrorCode, errorBodySchema } from 'contract';
+import { AppError, ErrorCode } from 'contract';
 import { headers } from 'next/headers';
 import { apiBinding, parseEnv } from '@/config/env';
 import type { Reply } from '@/lib/reply';
@@ -18,13 +18,10 @@ export async function callApi(path: string, { method = 'GET', body }: { method?:
         body: body === undefined ? undefined : JSON.stringify(body),
       })
     );
-    const json = await response.json();
-    if (!response.ok) throw new AppError(errorBodySchema.safeParse(json).data?.error ?? ErrorCode.INTERNAL, { cause: json });
-    return { status: response.status, body: json };
+    return { status: response.status, body: await response.json() };
   } catch (error) {
-    const failure = error instanceof AppError ? error : new AppError(ErrorCode.INTERNAL, { cause: error });
-    if (failure.status >= 500) console.error({ method, path }, failure);
-    else console.warn({ method, path }, failure);
+    const failure = new AppError(ErrorCode.INTERNAL, { cause: error });
+    console.error(`${failure.message} ${method} ${path} at server/api.ts callApi`, failure);
     return { status: failure.status, body: { error: failure.code } };
   }
 }
