@@ -9,6 +9,8 @@ import {
   ErrorCode,
   errorLogSchema,
   iconUploadSchema,
+  toAppError,
+  UnauthorizedError,
 } from 'contract';
 import { Elysia } from 'elysia';
 import type { z } from 'zod';
@@ -37,9 +39,11 @@ function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
 function respondWithError(request: Request, error: unknown, code: string | number = 'UNKNOWN'): Response {
   const fallback = code === 'NOT_FOUND' ? ErrorCode.NOT_FOUND : code === 'PARSE' ? ErrorCode.INVALID_REQUEST : ErrorCode.INTERNAL;
   const failure = error instanceof AppError ? error : new AppError(fallback, { cause: error });
-  const entry = errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error: failure });
-  if (failure.status >= 500) console.error(entry);
-  else console.warn(entry);
+  if (failure.loggable) {
+    const entry = errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error: failure });
+    if (failure.status >= 500) console.error(entry);
+    else console.warn(entry);
+  }
   return Response.json({ error: failure.code }, { status: failure.status });
 }
 
@@ -66,7 +70,7 @@ export function createApp(dependencies: Dependencies) {
 
   async function user(request: Request): Promise<string> {
     const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) throw new AppError(ErrorCode.UNAUTHORIZED);
+    if (!session) throw new UnauthorizedError();
     const safe = request.method === 'GET' || request.method === 'HEAD';
     if (!safe && request.headers.get('origin') !== appOrigin) throw new AppError(ErrorCode.INVALID_ORIGIN);
     return session.user.id;
@@ -75,7 +79,7 @@ export function createApp(dependencies: Dependencies) {
   async function deployer(request: Request): Promise<TokenGrant> {
     const secret = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
     const grant = secret ? await accounts.verifyToken(secret) : null;
-    if (!grant) throw new AppError(ErrorCode.UNAUTHORIZED);
+    if (!grant) throw new UnauthorizedError();
     if (!allowsMethod(grant.permissions, request.method)) throw new AppError(ErrorCode.TOKEN_METHOD_NOT_ALLOWED);
     return grant;
   }
@@ -159,8 +163,8 @@ export function createApp(dependencies: Dependencies) {
       const response = await (isAuth ? auth.handler(request) : elysia.handle(request));
       if (isAuth && response.status >= 400) {
         const cause = { status: response.status, body: await response.clone().text() };
-        const error = new AppError(ErrorCode.INTERNAL, { cause });
-        console.error(errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error }));
+        const error = toAppError(response.status === 401 ? ErrorCode.UNAUTHORIZED : ErrorCode.INTERNAL, { cause });
+        if (error.loggable) console.error(errorLogSchema.parse({ method: request.method, path: new URL(request.url).pathname, error }));
       }
       return withCors(request, response);
     } catch (error) {

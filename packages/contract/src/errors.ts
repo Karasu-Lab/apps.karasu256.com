@@ -21,6 +21,8 @@ export const ErrorCode = {
 } as const;
 
 export class AppError extends Error {
+  readonly loggable: boolean = true;
+
   constructor(
     readonly code: number,
     options?: ErrorOptions
@@ -32,6 +34,18 @@ export class AppError extends Error {
   get status(): number {
     return this.code >> 8;
   }
+}
+
+export class UnauthorizedError extends AppError {
+  override readonly loggable = false;
+
+  constructor(options?: ErrorOptions) {
+    super(ErrorCode.UNAUTHORIZED, options);
+  }
+}
+
+export function toAppError(code: number, options?: ErrorOptions): AppError {
+  return code === ErrorCode.UNAUTHORIZED ? new UnauthorizedError(options) : new AppError(code, options);
 }
 
 export const errorBodySchema = z.object({ error: z.number() });

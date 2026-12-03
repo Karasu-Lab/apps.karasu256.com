@@ -22,7 +22,7 @@ export function createResource<T extends z.ZodType>(schema: T) {
       (error: unknown, notify: (code: number) => void) => {
         const failure = error instanceof AppError ? error : new AppError(ErrorCode.CONNECTION, { cause: error });
         if (failure.status === 401) return router.refresh();
-        console.error(failure);
+        if (failure.loggable) console.error(failure);
         notify(failure.code);
       },
       [router]
