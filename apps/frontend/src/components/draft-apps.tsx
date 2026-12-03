@@ -9,7 +9,8 @@ import { useAppListActions } from '@/hooks/use-apps';
 
 export function DraftApps() {
   const { t } = useT('common');
-  const { data, busy, setPublished, remove } = useAppListActions();
+  const { data, failed, busy, setPublished, remove } = useAppListActions();
+  if (failed) return null;
   return (
     <AppList
       apps={data?.filter((app) => app.statuses.includes('DRAFT'))}

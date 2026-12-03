@@ -10,7 +10,8 @@ import { useAppListActions } from '@/hooks/use-apps';
 
 export function PublishedApps() {
   const { t } = useT('common');
-  const { data, busy, setPublished, remove } = useAppListActions();
+  const { data, failed, busy, setPublished, remove } = useAppListActions();
+  if (failed) return null;
   return (
     <AppList
       apps={data?.filter((app) => app.statuses.includes('PUBLISHED') || app.statuses.join() === 'PRIVATE')}
