@@ -1,11 +1,12 @@
 import { headers } from 'next/headers';
 import { apiBinding, parseEnv } from '@/config/env';
-import { type Reply, thrownReply } from '@/lib/reply';
+import { failureOf, type Reply, thrownReply } from '@/lib/reply';
 
 export async function callApi(path: string, { method = 'GET', body }: { method?: string; body?: unknown } = {}): Promise<Reply> {
   const request = `${method} ${path}`;
+  const incoming = await headers();
+  const rayId = incoming.get('cf-ray') ?? undefined;
   try {
-    const incoming = await headers();
     const forwarded = new Headers(body === undefined ? {} : { 'content-type': 'application/json' });
     for (const name of ['cookie', 'origin', 'cf-ray']) {
       const value = incoming.get(name);
@@ -19,10 +20,15 @@ export async function callApi(path: string, { method = 'GET', body }: { method?:
       })
     );
     const text = await response.text();
-    if (!response.ok) console.warn({ request, status: response.status, response: text });
     const json = response.headers.get('content-type')?.includes('application/json');
-    return { request, status: response.status, body: json ? JSON.parse(text) : text };
+    const reply = { request, status: response.status, body: json ? JSON.parse(text) : text };
+    if (response.status >= 500) {
+      console.error({ request, status: response.status, response: text });
+      return { ...reply, body: { error: 'internal_error', requestId: failureOf(reply).requestId ?? rayId } };
+    }
+    if (!response.ok) console.warn({ request, status: response.status, response: text });
+    return reply;
   } catch (error) {
-    return thrownReply(request, error);
+    return thrownReply(request, error, 'internal_error', rayId);
   }
 }

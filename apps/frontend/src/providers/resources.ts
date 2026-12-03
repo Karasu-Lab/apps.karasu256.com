@@ -1,10 +1,9 @@
 'use client';
 
-import { appDetailSchema, appFileSchema, appSummarySchema, deployTokenSchema, fingerprintSchema, profileSchema, repoInfoSchema } from 'contract';
+import { appDetailSchema, appFileSchema, appSummarySchema, deployTokenSchema, fingerprintSchema, repoInfoSchema } from 'contract';
 import { z } from 'zod';
 import { createResource } from './create-resource';
 
-export const [ProfileProvider, useProfile] = createResource(profileSchema);
 export const [AppsProvider, useApps] = createResource(z.array(appSummarySchema));
 export const [AppProvider, useApp] = createResource(appDetailSchema);
 export const [EditorProvider, useEditor] = createResource(z.object({ app: appDetailSchema, files: z.array(appFileSchema) }));

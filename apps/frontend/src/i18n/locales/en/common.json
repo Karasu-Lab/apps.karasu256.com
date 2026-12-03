@@ -62,6 +62,26 @@
     "sha1": "SHA-1",
     "sha256": "SHA-256"
   },
-  "errors": { "generic": "The request failed." },
+  "errors": {
+    "title": "Something went wrong",
+    "generic": "The operation could not be completed. Try again in a moment.",
+    "retry": "Try again",
+    "reference": "Reference ID",
+    "codes": {
+      "internal_error": "A problem occurred on the server. Try again in a moment.",
+      "request_failed": "Could not connect. Check your network and try again.",
+      "upload_failed": "The file could not be uploaded.",
+      "upload_mismatch": "The uploaded file does not match. Upload it again.",
+      "forbidden": "You are not allowed to do this.",
+      "invalid_origin": "You are not allowed to do this.",
+      "not_found": "The item was not found. It may have been deleted.",
+      "invalid_request": "Check the values you entered.",
+      "no_data": "This app has no uploaded file.",
+      "no_pending_icon": "Select the icon again.",
+      "version_exists": "This version already exists.",
+      "release_deleted": "This release has been deleted.",
+      "index_busy": "The repository is being updated. Try again in a moment."
+    }
+  },
   "saved": "Saved."
 }

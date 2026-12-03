@@ -42,7 +42,7 @@ export function useEditorActions(id: string) {
       try {
         await putFile(upload.data.body, file);
       } catch (error) {
-        return thrownReply('PUT icon', error);
+        return thrownReply('PUT icon', error, 'upload_failed');
       }
       return completeIcon(id);
     });

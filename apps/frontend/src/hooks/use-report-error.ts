@@ -1,16 +1,17 @@
 'use client';
 
-import { useT } from 'next-i18next/client';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
+import type { Reply } from '@/lib/reply';
+import { useErrorMessage } from './use-error-message';
 
 export function useReportError() {
-  const { t } = useT('common');
+  const describe = useErrorMessage();
   return useCallback(
-    (message: string) => {
-      console.error(message);
-      toast.error(t('errors.generic'), { description: message });
+    (reply: Reply) => {
+      const { message, reference } = describe(reply);
+      toast.error(message, { description: reference });
     },
-    [t]
+    [describe]
   );
 }
