@@ -6,11 +6,13 @@ import { LinkButton } from '@/components/link-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMobile } from '@/hooks/use-mobile';
 import { useFingerprintActions } from '@/hooks/use-settings';
 
 export function AppRegistrationList() {
   const { t } = useT('common');
   const { fingerprints, busy, remove } = useFingerprintActions();
+  const mobile = useMobile();
 
   return (
     <Card>
@@ -23,9 +25,9 @@ export function AppRegistrationList() {
         <ItemGroup>
           {fingerprints?.map((fingerprint) => (
             <Item key={fingerprint.packageName} variant="outline" role="listitem">
-              <ItemContent>
+              <ItemContent className="min-w-0">
                 <ItemTitle>{fingerprint.packageName}</ItemTitle>
-                <ItemDescription>SHA-256: {fingerprint.sha256}</ItemDescription>
+                <ItemDescription className={mobile ? 'line-clamp-1 break-all' : 'line-clamp-none'}>SHA-256: {fingerprint.sha256}</ItemDescription>
               </ItemContent>
               <ItemActions>
                 <LinkButton href={`/apps/${fingerprint.packageName}/info`}>{t('actions.info')}</LinkButton>
