@@ -1,5 +1,5 @@
 import { REPO_PATH } from '../fdroid/repository';
-import { ProfileHandler, SigningFingerprintHandler, SigningHandler, SigningListHandler, TokenHandler, TokensHandler } from './accounts';
+import { IdentityHandler, ProfileHandler, SigningFingerprintHandler, SigningHandler, SigningListHandler, TokenHandler, TokensHandler } from './accounts';
 import { AppHandler, AppsHandler, PublishHandler, UnpublishHandler } from './apps';
 import { DeployCompletionHandler, DeployHandler } from './deploys';
 import { FileHandler, FilesHandler, IconCompletionHandler, IconHandler } from './files';
@@ -9,6 +9,7 @@ import type { IRouteHandler } from './types';
 
 export const routes: [string, IRouteHandler][] = [
   ['/api/me', new ProfileHandler()],
+  ['/api/identity', new IdentityHandler()],
   ['/api/deploy', new DeployHandler()],
   ['/api/deploy/:id/complete', new DeployCompletionHandler()],
   ['/api/apps', new AppsHandler()],

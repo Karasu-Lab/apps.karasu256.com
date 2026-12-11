@@ -84,6 +84,25 @@
     "sha1": "SHA-1",
     "sha256": "SHA-256"
   },
+  "identity": {
+    "name": "Name",
+    "apps": "Apps",
+    "tokens": "API keys",
+    "signing": "Registered apps",
+    "later": "Not now",
+    "migration": {
+      "title": "Migrate your existing account?",
+      "description": "An account with {{email}} that is not linked to Karasu Lab was found. Migrating moves its apps, API keys and app registrations to the account you are signed in with, and then deletes the old account.",
+      "action": "Migrate",
+      "done": "Your data has been migrated."
+    },
+    "merge": {
+      "title": "Merge duplicate accounts?",
+      "description": "Another account with {{email}} was found. Merging moves its apps, API keys and app registrations to the account you are signed in with, and then deletes the other account.",
+      "action": "Merge",
+      "done": "The accounts have been merged."
+    }
+  },
   "errors": {
     "title": "Something went wrong",
     "generic": "The operation could not be completed. Try again in a moment.",
