@@ -3,7 +3,9 @@ import { genericOAuth } from 'better-auth/plugins';
 import type { Config } from '../config/env';
 import type { AccountRepository } from '../repositories/accounts';
 
-export function createAuth(config: Config, db: D1Database, accounts: AccountRepository, providerId = 'oidc') {
+export const OIDC_PROVIDER_ID = 'oidc';
+
+export function createAuth(config: Config, db: D1Database, accounts: AccountRepository, providerId = OIDC_PROVIDER_ID) {
   return betterAuth({
     baseURL: config.API_URL,
     secret: config.BETTER_AUTH_SECRET,

@@ -216,3 +216,14 @@ export const profileSchema = z.object({
 });
 
 export type Profile = z.infer<typeof profileSchema>;
+
+export const identityConflictSchema = profileSchema.extend({
+  kind: z.enum(['migration', 'merge']),
+  apps: z.number(),
+  tokens: z.number(),
+  signing: z.number(),
+});
+
+export type IdentityConflict = z.infer<typeof identityConflictSchema>;
+
+export const mergeIdentitySchema = z.object({ sourceId: z.string().min(1) });

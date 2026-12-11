@@ -2,11 +2,13 @@ import {
   type createFingerprintSchema,
   type createTokenSchema,
   type Fingerprint,
+  type mergeIdentitySchema,
   NotFoundError,
   PackageRegisteredError,
   type updateTokenSchema,
 } from 'contract';
 import type { z } from 'zod';
+import { OIDC_PROVIDER_ID } from '../../lib/auth';
 import type { Actor, AppContext } from '../../routes/types';
 import type { IPermissionAction } from '../types';
 
@@ -18,6 +20,19 @@ export class ReadProfileAction implements IPermissionAction<unknown, unknown> {
     const profile = await services.accounts.findProfile(userId);
     if (!profile) throw new NotFoundError();
     return profile;
+  }
+}
+
+export class ListIdentityConflictsAction implements IPermissionAction<unknown, unknown> {
+  async execute({ userId }: Actor, { services }: AppContext<unknown>) {
+    return services.accounts.findIdentityConflicts(userId, OIDC_PROVIDER_ID);
+  }
+}
+
+export class MergeIdentityAction implements IPermissionAction<z.output<typeof mergeIdentitySchema>, unknown> {
+  async execute({ userId }: Actor, { data, services }: AppContext<z.output<typeof mergeIdentitySchema>>) {
+    if (!(await services.accounts.mergeIdentity(userId, data.sourceId, OIDC_PROVIDER_ID))) throw new NotFoundError();
+    return { ok: true };
   }
 }
 

@@ -11,6 +11,14 @@ export async function loadProfile() {
   return callApi('/api/me');
 }
 
+export async function loadIdentityConflicts() {
+  return callApi('/api/identity');
+}
+
+export async function mergeIdentity(sourceId: string) {
+  return callApi('/api/identity', { method: 'POST', body: { sourceId } });
+}
+
 export async function loadApps() {
   return callApi('/api/apps');
 }

@@ -4,6 +4,8 @@ import {
   createFingerprintSchema,
   createTokenSchema,
   deployTokenSchema,
+  identityConflictSchema,
+  mergeIdentitySchema,
   profileSchema,
   updateFingerprintSchema,
   updateTokenSchema,
@@ -16,8 +18,10 @@ import {
   CreateTokenPermission,
   DeleteFingerprintPermission,
   DeleteSigningPermission,
+  ListIdentityConflictsPermission,
   ListSigningPermission,
   ListTokensPermission,
+  MergeIdentityPermission,
   ReadProfilePermission,
   ReadSigningPermission,
   RevokeTokenPermission,
@@ -37,6 +41,23 @@ export class ProfileHandler implements IRouteHandler {
 
   validate(_method: HttpMethod, result: unknown) {
     return profileSchema.parse(result);
+  }
+}
+
+@APIKeyUnaccessable()
+export class IdentityHandler implements IRouteHandler {
+  readonly authentication = Authentication.Session;
+
+  async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new ListIdentityConflictsPermission(), request, actor, context);
+  }
+
+  async POST(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new MergeIdentityPermission(), request, actor, { ...context, data: parse(mergeIdentitySchema, context.data) });
+  }
+
+  validate(method: HttpMethod, result: unknown) {
+    return method === HttpMethod.POST ? z.object({ ok: z.literal(true) }).parse(result) : z.array(identityConflictSchema).parse(result);
   }
 }
 

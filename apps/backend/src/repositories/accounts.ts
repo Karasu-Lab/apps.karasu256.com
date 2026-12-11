@@ -1,5 +1,5 @@
 import type { TokenPermissions } from 'access';
-import type { AppSigning, AppVersion, DeployToken, Profile } from 'contract';
+import type { AppSigning, AppVersion, DeployToken, IdentityConflict, Profile } from 'contract';
 
 type Row = Record<string, any>;
 
@@ -47,6 +47,46 @@ export class AccountRepository {
   async findProfile(userId: string): Promise<Profile | null> {
     const row = await this.db.prepare('SELECT * FROM profile WHERE user_id = ?').bind(userId).first<Row>();
     return row ? { id: row.user_id, name: row.name, email: row.email, image: row.image } : null;
+  }
+
+  async findIdentityConflicts(userId: string, providerId: string): Promise<IdentityConflict[]> {
+    const current = await this.db.prepare('SELECT email, emailVerified FROM "user" WHERE id = ?').bind(userId).first<Row>();
+    if (!current?.emailVerified) return [];
+    const { results } = await this.db
+      .prepare(
+        `SELECT u.id, u.name, u.email, u.image,
+           EXISTS (SELECT 1 FROM account a WHERE a.userId = u.id AND a.providerId = ?) AS linked,
+           (SELECT COUNT(*) FROM app WHERE owner_id = u.id) AS apps,
+           (SELECT COUNT(*) FROM deploy_token WHERE user_id = u.id) AS tokens,
+           (SELECT COUNT(*) FROM app_signing WHERE user_id = u.id) AS signing
+         FROM "user" u
+         WHERE u.id != ? AND lower(trim(u.email)) = lower(trim(?))
+         ORDER BY u.createdAt`
+      )
+      .bind(providerId, userId, current.email)
+      .all<Row>();
+    return results.map((row) => ({
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      image: row.image,
+      kind: row.linked ? 'merge' : 'migration',
+      apps: row.apps,
+      tokens: row.tokens,
+      signing: row.signing,
+    }));
+  }
+
+  async mergeIdentity(userId: string, sourceId: string, providerId: string): Promise<boolean> {
+    if (!(await this.findIdentityConflicts(userId, providerId)).some(({ id }) => id === sourceId)) return false;
+    await this.db.batch([
+      this.db.prepare('UPDATE app SET owner_id = ? WHERE owner_id = ?').bind(userId, sourceId),
+      this.db.prepare('UPDATE deploy_token SET user_id = ? WHERE user_id = ?').bind(userId, sourceId),
+      this.db.prepare('UPDATE app_signing SET user_id = ? WHERE user_id = ?').bind(userId, sourceId),
+      this.db.prepare('UPDATE account SET userId = ? WHERE userId = ?').bind(userId, sourceId),
+      this.db.prepare('DELETE FROM "user" WHERE id = ?').bind(sourceId),
+    ]);
+    return true;
   }
 
   async createToken(userId: string, name: string, permissions: TokenPermissions, expiresAt: number | null) {

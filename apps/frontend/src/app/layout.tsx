@@ -5,11 +5,14 @@ import { I18nProvider } from 'next-i18next/client';
 import { OrganizationJsonLd } from 'next-seo';
 import type { ReactNode } from 'react';
 import { FatalFailure } from '@/components/fatal-failure';
+import { IdentityConflictDialog } from '@/components/identity-conflict-dialog';
 import { Toaster } from '@/components/ui/sonner';
 import { getResources, getT } from '@/i18n/server';
 import { ErrorDialogProvider } from '@/providers/error-dialog';
 import { MenuDrawerProvider } from '@/providers/menu-drawer';
+import { IdentityConflictsProvider } from '@/providers/resources';
 import { ThemeProvider } from '@/providers/theme';
+import { loadIdentityConflicts } from '@/server/actions';
 import { loadSession } from '@/server/session';
 import './globals.css';
 
@@ -47,6 +50,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {profile || failure instanceof UnauthorizedError ? (
                 <MenuDrawerProvider>
                   <div className="flex flex-col gap-6 px-4 py-6">{children}</div>
+                  {profile && (
+                    <IdentityConflictsProvider load={loadIdentityConflicts}>
+                      <IdentityConflictDialog />
+                    </IdentityConflictsProvider>
+                  )}
                 </MenuDrawerProvider>
               ) : (
                 <FatalFailure code={failure?.code ?? new InternalError().code} />

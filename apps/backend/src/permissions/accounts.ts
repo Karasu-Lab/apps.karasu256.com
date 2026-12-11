@@ -1,13 +1,15 @@
 import { Resource } from 'access';
-import type { createFingerprintSchema, createTokenSchema, Fingerprint, updateTokenSchema } from 'contract';
+import type { createFingerprintSchema, createTokenSchema, Fingerprint, mergeIdentitySchema, updateTokenSchema } from 'contract';
 import type { z } from 'zod';
 import {
   CreateSigningAction,
   CreateTokenAction,
   DeleteFingerprintAction,
   DeleteSigningAction,
+  ListIdentityConflictsAction,
   ListSigningAction,
   ListTokensAction,
+  MergeIdentityAction,
   ReadProfileAction,
   ReadSigningAction,
   RevokeTokenAction,
@@ -15,6 +17,16 @@ import {
   UpdateTokenAction,
 } from './actions/accounts';
 import { SessionPermission } from './types';
+
+export class ListIdentityConflictsPermission extends SessionPermission<unknown, unknown> {
+  readonly id = 'identity.list';
+  readonly action = new ListIdentityConflictsAction();
+}
+
+export class MergeIdentityPermission extends SessionPermission<z.output<typeof mergeIdentitySchema>, unknown> {
+  readonly id = 'identity.merge';
+  readonly action = new MergeIdentityAction();
+}
 
 export class ReadProfilePermission extends SessionPermission<unknown, unknown> {
   readonly id = 'profile.read';
