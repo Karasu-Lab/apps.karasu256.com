@@ -1,5 +1,13 @@
 import { REPO_PATH } from '../fdroid/repository';
-import { IdentityHandler, ProfileHandler, SigningFingerprintHandler, SigningHandler, SigningListHandler, TokenHandler, TokensHandler } from './accounts';
+import {
+  IdentityHandler,
+  ProfileHandler,
+  SigningFingerprintHandler,
+  SigningHandler,
+  SigningListHandler,
+  TokenHandler,
+  TokensHandler,
+} from './accounts';
 import { AppHandler, AppsHandler, PublishHandler, UnpublishHandler } from './apps';
 import { DeployCompletionHandler, DeployHandler } from './deploys';
 import { FileHandler, FilesHandler, IconCompletionHandler, IconHandler } from './files';
