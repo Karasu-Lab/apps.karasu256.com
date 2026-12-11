@@ -117,6 +117,7 @@
       "19908": "This app has no uploaded file.",
       "19909": "Select the icon again.",
       "19906": "This version already exists.",
+      "19913": "This version code has already been deployed. Use a higher version code.",
       "19907": "This release has been deleted.",
       "1990a": "The repository is being updated. Try again in a moment.",
       "19911": "This package is already used by another user.",
