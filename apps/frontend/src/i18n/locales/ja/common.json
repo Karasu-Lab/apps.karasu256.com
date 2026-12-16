@@ -42,6 +42,7 @@
     "themeColor": "テーマカラー",
     "noThemeColor": "指定なし",
     "icon": "アイコン (PNG)",
+    "apk": "APK {{versionName}} ({{versionCode}})",
     "visibility": "公開する",
     "files": "アップロード済みファイル",
     "releases": "リリース",
@@ -51,10 +52,8 @@
     "permissions": "権限",
     "nativecode": "ネイティブコード",
     "signer": "署名",
-    "declared": "これらの値はアップロード側の申告値で、サーバーは APK の中身を読み取っていません。",
     "locale": { "en-US": "英語", "ja": "日本語" }
   },
-  "status": { "PUBLISHED": "公開中", "DRAFT": "ドラフト", "NODATA": "データなし", "DELETED": "削除済み", "PRIVATE": "非公開" },
   "published": { "empty": "アプリはまだありません。", "repository": "このレポジトリを追加", "fingerprint": "フィンガープリント" },
   "drafts": { "empty": "ドラフトはありません。" },
   "delete": { "title": "削除しますか?", "description": "アップロード済みのファイルは削除され、元に戻せません。" },

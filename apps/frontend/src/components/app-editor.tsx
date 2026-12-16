@@ -6,11 +6,13 @@ import { useState } from 'react';
 import { BsAndroid2 } from 'react-icons/bs';
 import { AppFileItem } from '@/components/app-file-item';
 import { AppIcon } from '@/components/app-icon';
+import { DraftTabs } from '@/components/draft-tabs';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { ItemGroup } from '@/components/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,6 +27,7 @@ export function AppEditor({ id }: { id: string }) {
   return (
     <>
       {app ? <h2 className="shrink-0 truncate font-medium">{app.packageName}</h2> : <Skeleton className="h-5 w-48 shrink-0" />}
+      <DraftTabs id={id} />
       <div
         data-fill-screen
         className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_20rem] md:grid-rows-[minmax(0,1fr)] md:items-start lg:grid-cols-[minmax(0,1fr)_24rem]"
@@ -110,19 +113,26 @@ export function AppEditor({ id }: { id: string }) {
               />
             </Field>
             {!data && <Skeleton className="h-32 w-full" />}
-            <ul className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2 md:overflow-y-auto">
+            <ItemGroup className="min-h-0 gap-2 md:overflow-y-auto">
               {data?.files.map((file) => (
                 <AppFileItem
                   key={file.id}
                   icon={file.type === 'apk' ? <BsAndroid2 className="size-14 text-muted-foreground" /> : <AppIcon app={app} />}
-                  label={file.type === 'apk' ? `APK (${file.versionCode})` : t('app.icon')}
+                  label={
+                    file.type === 'apk'
+                      ? t('app.apk', {
+                          versionName: app?.releases.find((release) => release.id === file.id)?.versionName,
+                          versionCode: file.versionCode,
+                        })
+                      : t('app.icon')
+                  }
                   size={file.size}
                   busy={busy}
                   onDownload={() => void download(file.id)}
                   onDelete={() => void remove(file.id)}
                 />
               ))}
-            </ul>
+            </ItemGroup>
           </CardContent>
         </Card>
       </div>
