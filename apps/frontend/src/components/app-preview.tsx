@@ -3,6 +3,7 @@
 import { AppState, isLive } from 'access';
 import { useRouter } from 'next/navigation';
 import { useT } from 'next-i18next/client';
+import { DraftTabs } from '@/components/draft-tabs';
 import { StatusBadges } from '@/components/status-badges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,6 +20,8 @@ export function AppPreview({ id }: { id: string }) {
 
   return (
     <>
+      {app ? <h2 className="shrink-0 truncate font-medium">{app.packageName}</h2> : <Skeleton className="h-5 w-48 shrink-0" />}
+      <DraftTabs id={id} />
       <div className="flex items-center justify-end gap-2">
         <Button
           size="sm"

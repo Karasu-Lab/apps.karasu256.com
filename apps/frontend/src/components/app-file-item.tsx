@@ -7,6 +7,7 @@ import { ConfirmDelete } from '@/components/confirm-delete';
 import { Button } from '@/components/ui/button';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 
 type AppFileItemProps = {
   icon: ReactNode;
@@ -22,10 +23,15 @@ export function AppFileItem({ icon, label, size, busy, onDownload, onDelete }: A
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <li>
+    <>
       <ContextMenu>
-        <ContextMenuTrigger className="relative flex h-full flex-col items-center gap-1 rounded-lg border p-2 text-center text-sm hover:bg-muted">
-          <div className="absolute top-1 right-1">
+        <ContextMenuTrigger render={<Item variant="outline" role="listitem" className="flex-nowrap hover:bg-muted" title={label} />}>
+          <ItemMedia>{icon}</ItemMedia>
+          <ItemContent className="min-w-0">
+            <ItemTitle>{label}</ItemTitle>
+            <ItemDescription>{size.toLocaleString('en-US')} B</ItemDescription>
+          </ItemContent>
+          <ItemActions>
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t('menu')} />}>
                 <BsThreeDots />
@@ -39,10 +45,7 @@ export function AppFileItem({ icon, label, size, busy, onDownload, onDelete }: A
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          </div>
-          <div className="mt-7 flex size-14 items-center justify-center">{icon}</div>
-          <span className="break-all">{label}</span>
-          <span className="text-xs text-muted-foreground">{size.toLocaleString('en-US')} B</span>
+          </ItemActions>
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem disabled={busy} onClick={onDownload}>
@@ -54,6 +57,6 @@ export function AppFileItem({ icon, label, size, busy, onDownload, onDelete }: A
         </ContextMenuContent>
       </ContextMenu>
       <ConfirmDelete open={confirming} onOpenChange={setConfirming} onConfirm={onDelete} />
-    </li>
+    </>
   );
 }
