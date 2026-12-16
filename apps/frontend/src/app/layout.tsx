@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <ErrorDialogProvider>
               {profile || failure instanceof UnauthorizedError ? (
                 <MenuDrawerProvider>
-                  <div className="flex flex-col gap-6 px-4 py-6">{children}</div>
+                  <div className="flex flex-col gap-6 px-4 py-6 md:has-data-fill-screen:h-dvh">{children}</div>
                   {profile && (
                     <IdentityConflictsProvider load={loadIdentityConflicts}>
                       <IdentityConflictDialog />

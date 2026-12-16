@@ -89,8 +89,10 @@ export class CompleteDeployAction implements IPermissionAction<unknown, unknown>
     await apps.markUploaded(release.id);
     await services.accounts.recordVersion(userId, app.packageName, release);
     const published = app.state.isPublished;
-    if (release.icon && !published) await replaceIcon(services, app, release.icon);
-    return { appId: app.id, statuses: await apps.refreshStatuses(app.id, published) };
+    if (release.icon) await replaceIcon(services, app, release.icon);
+    const statuses = await apps.refreshStatuses(app.id, published);
+    if (release.icon && published) await services.fdroid.rebuild();
+    return { appId: app.id, statuses };
   }
 }
 

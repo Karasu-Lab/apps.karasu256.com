@@ -3,7 +3,6 @@
 import { AppState, isLive } from 'access';
 import { useRouter } from 'next/navigation';
 import { useT } from 'next-i18next/client';
-import { LinkButton } from '@/components/link-button';
 import { StatusBadges } from '@/components/status-badges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +20,6 @@ export function AppPreview({ id }: { id: string }) {
   return (
     <>
       <div className="flex items-center justify-end gap-2">
-        <LinkButton href={app && `/drafts/${id}/edit`}>{t('actions.edit')}</LinkButton>
         <Button
           size="sm"
           disabled={busy || !app || !new AppState(app.statuses).isDraft}

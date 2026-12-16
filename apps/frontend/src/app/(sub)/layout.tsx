@@ -5,7 +5,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <AppHeader />
-      <main className="flex flex-col gap-4">{children}</main>
+      <main className="flex min-h-0 flex-1 flex-col gap-4">{children}</main>
     </>
   );
 }
