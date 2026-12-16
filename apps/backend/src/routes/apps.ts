@@ -1,11 +1,12 @@
 import { Authentication, HttpMethod, OwnedResource } from 'access';
-import { appDetailSchema, appMetadataSchema, appStatusesSchema, appSummarySchema, createAppSchema } from 'contract';
+import { appDetailSchema, appMetadataSchema, appStatusesSchema, appSummarySchema, buildVariantSchema, createAppSchema } from 'contract';
 import { z } from 'zod';
 import { OwnerOnly } from '../annotations/owner-only';
 import {
   CreateAppPermission,
   DeleteAppPermission,
   ListAppsPermission,
+  ListVariantsPermission,
   PublishAppPermission,
   ReadAppPermission,
   UnpublishAppPermission,
@@ -49,6 +50,19 @@ export class AppHandler implements IRouteHandler {
 
   validate(method: HttpMethod, result: unknown) {
     return method === HttpMethod.DELETE ? z.object({ statuses: appStatusesSchema }).parse(result) : appDetailSchema.parse(result);
+  }
+}
+
+@OwnerOnly(OwnedResource.App)
+export class VariantsHandler implements IRouteHandler {
+  readonly authentication = Authentication.Session;
+
+  async GET(request: Request, actor: Actor, context: AppContext<unknown>) {
+    return execute(new ListVariantsPermission(), request, actor, context);
+  }
+
+  validate(_method: HttpMethod, result: unknown) {
+    return z.array(buildVariantSchema).parse(result);
   }
 }
 

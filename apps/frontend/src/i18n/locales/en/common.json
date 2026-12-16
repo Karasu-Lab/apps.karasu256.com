@@ -42,6 +42,7 @@
     "themeColor": "Theme color",
     "noThemeColor": "None",
     "icon": "Icon (PNG)",
+    "iconVariant": "Icon build variant",
     "apk": "APK {{versionName}} ({{versionCode}})",
     "visibility": "Public",
     "files": "Uploaded files",

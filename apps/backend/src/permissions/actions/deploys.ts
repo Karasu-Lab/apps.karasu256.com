@@ -11,7 +11,7 @@ import type { z } from 'zod';
 import type { Actor, AppContext } from '../../routes/types';
 import type { Services } from '../../utils/create-services';
 import type { IPermissionAction } from '../types';
-import { discard, replaceIcon } from './shared';
+import { discard, replaceIcon, syncApkIcon } from './shared';
 
 type DeployInput = z.output<typeof deployRequestSchema>;
 
@@ -44,6 +44,7 @@ export class CreateDeployAction implements IPermissionAction<DeployInput, unknow
       id,
       appId: app.id,
       tokenId: grant!.id,
+      variant: data.variant,
       versionCode: data.versionCode,
       versionName: data.versionName,
       minSdkVersion: data.minSdkVersion,
@@ -87,11 +88,13 @@ export class CompleteDeployAction implements IPermissionAction<unknown, unknown>
     }
 
     await apps.markUploaded(release.id);
+    await apps.addVariant(app.id, release.variant);
     await services.accounts.recordVersion(userId, app.packageName, release);
     const published = app.state.isPublished;
     if (release.icon) await replaceIcon(services, app, release.icon);
+    await syncApkIcon(services, userId, app.id);
     const statuses = await apps.refreshStatuses(app.id, published);
-    if (release.icon && published) await services.fdroid.rebuild();
+    if (published) await services.fdroid.rebuild();
     return { appId: app.id, statuses };
   }
 }

@@ -1,10 +1,15 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { generateKey } from 'openpgp';
 import { vi } from 'vitest';
 import { createApp } from '../src/app';
 import { parseEnv } from '../src/config/env';
 import { migrate } from '../src/lib/migrate';
+
+const { compile } = WebAssembly as unknown as { compile(source: Uint8Array): Promise<WebAssembly.Module> };
+const webpDecoder = await compile(new Uint8Array(readFileSync(createRequire(import.meta.url).resolve('@jsquash/webp/codec/dec/webp_dec.wasm'))));
 
 export const APP_URL = 'https://app.example.com';
 export const API_URL = 'https://api.example.com';
@@ -46,6 +51,12 @@ export class FakeStorage {
       const object = this.objects.get(key);
       if (!object) return null;
       return { size: object.body.byteLength, checksums: { sha256: object.sha256 ? new Uint8Array(object.sha256).buffer : undefined } };
+    },
+    get: async (key: string, options?: { range: { offset: number; length: number } }) => {
+      const object = this.objects.get(key);
+      if (!object) return null;
+      const { offset, length } = options?.range ?? { offset: 0, length: object.body.byteLength };
+      return { arrayBuffer: async () => new Uint8Array(object.body.subarray(offset, offset + length)).buffer };
     },
     put: async (key: string, value: Uint8Array) => {
       this.objects.set(key, { body: value });
@@ -146,7 +157,7 @@ export function createHarness() {
   const storage = new FakeStorage();
   const db = memoryD1();
   const migrated = migrate(db);
-  const handle = createApp({ config: parseEnv(testEnv), db, bucket: storage.bucket, fetch: storage.fetch as typeof fetch });
+  const handle = createApp({ config: parseEnv(testEnv), db, bucket: storage.bucket, webpDecoder, fetch: storage.fetch as typeof fetch });
 
   type Options = { method?: string; body?: unknown; cookie?: string; token?: string; headers?: Record<string, string> };
 

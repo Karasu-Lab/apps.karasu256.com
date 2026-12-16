@@ -4,6 +4,7 @@ import {
   CreateAppAction,
   DeleteAppAction,
   ListAppsAction,
+  ListVariantsAction,
   PublishAppAction,
   ReadAppAction,
   UnpublishAppAction,
@@ -33,6 +34,12 @@ export class UpdateAppPermission extends SessionPermission<AppMetadata, unknown>
   readonly id = 'app.update';
   readonly resource = Resource.Apps;
   readonly action = new UpdateAppAction();
+}
+
+export class ListVariantsPermission extends SessionPermission<unknown, string[]> {
+  readonly id = 'app.variants';
+  readonly resource = Resource.Apps;
+  readonly action = new ListVariantsAction();
 }
 
 export class DeleteAppPermission extends SessionPermission<unknown, unknown> {

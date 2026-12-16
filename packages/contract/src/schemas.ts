@@ -33,8 +33,18 @@ export const iconUploadSchema = z.object({
   sha256: sha256Schema,
 });
 
+export const buildVariantSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,99}$/);
+
+export const apkIconQuerySchema = z.object({
+  variant: buildVariantSchema,
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export type ApkIconQuery = z.output<typeof apkIconQuerySchema>;
+
 export const deployRequestSchema = z.object({
   packageName: packageNameSchema,
+  variant: buildVariantSchema.default('release'),
   versionCode: z.int().positive(),
   versionName: z.string().min(1).max(100),
   minSdkVersion: z.int().positive(),
@@ -70,6 +80,7 @@ export const appMetadataSchema = z.object({
   license: z.string().max(100).optional(),
   webSite: z.url({ protocol: /^https?$/ }).optional(),
   sourceCode: z.url({ protocol: /^https?$/ }).optional(),
+  iconVariant: z.lazy(() => buildVariantSchema).optional(),
   themeColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)

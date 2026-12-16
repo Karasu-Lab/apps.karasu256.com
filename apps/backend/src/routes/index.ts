@@ -8,9 +8,9 @@ import {
   TokenHandler,
   TokensHandler,
 } from './accounts';
-import { AppHandler, AppsHandler, PublishHandler, UnpublishHandler } from './apps';
+import { AppHandler, AppsHandler, PublishHandler, UnpublishHandler, VariantsHandler } from './apps';
 import { DeployCompletionHandler, DeployHandler } from './deploys';
-import { FileHandler, FilesHandler, IconCompletionHandler, IconHandler } from './files';
+import { ApkIconHandler, FileHandler, FilesHandler, IconCompletionHandler, IconHandler } from './files';
 import { PublicAppHandler, PublicAppsHandler, PublicDownloadHandler } from './published';
 import { RepoFileHandler, RepoHandler } from './repo';
 import type { IRouteHandler } from './types';
@@ -22,10 +22,12 @@ export const routes: [string, IRouteHandler][] = [
   ['/api/deploy/:id/complete', new DeployCompletionHandler()],
   ['/api/apps', new AppsHandler()],
   ['/api/apps/:id', new AppHandler()],
+  ['/api/apps/:id/variants', new VariantsHandler()],
   ['/api/apps/:id/publish', new PublishHandler()],
   ['/api/apps/:id/unpublish', new UnpublishHandler()],
   ['/api/apps/:id/files', new FilesHandler()],
   ['/api/apps/:id/files/:fileId', new FileHandler()],
+  ['/api/apps/:id/apk-icon', new ApkIconHandler()],
   ['/api/apps/:id/icon', new IconHandler()],
   ['/api/apps/:id/icon/complete', new IconCompletionHandler()],
   ['/api/tokens', new TokensHandler()],

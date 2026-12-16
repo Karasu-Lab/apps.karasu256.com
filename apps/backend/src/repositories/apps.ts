@@ -16,7 +16,14 @@ export type App = {
   updatedAt: number;
 };
 
-export type StoredRelease = Release & { appId: string; tokenId: string; apkKey: string; icon: FileRef | null; createdAt: number };
+export type StoredRelease = Release & {
+  appId: string;
+  tokenId: string;
+  variant: string;
+  apkKey: string;
+  icon: FileRef | null;
+  createdAt: number;
+};
 
 type Row = Record<string, any>;
 
@@ -45,6 +52,7 @@ function toRelease(row: Row): StoredRelease {
     id: row.id,
     appId: row.app_id,
     tokenId: row.token_id,
+    variant: row.variant,
     versionCode: row.version_code,
     versionName: row.version_name,
     minSdkVersion: row.min_sdk,
@@ -139,8 +147,8 @@ export class AppRepository {
     await this.db
       .prepare(
         `INSERT INTO release (id, app_id, token_id, version_code, version_name, min_sdk, target_sdk, max_sdk, permissions, nativecode,
-          signer_sha1, signer_sha256, apk_key, size, sha256, icon_key, icon_size, icon_sha256, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          signer_sha1, signer_sha256, apk_key, size, sha256, icon_key, icon_size, icon_sha256, created_at, variant)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         release.id,
@@ -161,9 +169,48 @@ export class AppRepository {
         release.icon?.key ?? null,
         release.icon?.size ?? null,
         release.icon?.sha256 ?? null,
-        release.createdAt
+        release.createdAt,
+        release.variant
       )
       .run();
+  }
+
+  async variants(appId: string): Promise<string[]> {
+    const { results } = await this.db.prepare('SELECT name FROM app_variant WHERE app_id = ? ORDER BY created_at, rowid').bind(appId).all<Row>();
+    return results.map((row) => row.name);
+  }
+
+  async addVariant(appId: string, name: string): Promise<void> {
+    await this.db.prepare('INSERT OR IGNORE INTO app_variant (app_id, name, created_at) VALUES (?, ?, ?)').bind(appId, name, Date.now()).run();
+  }
+
+  async removeVariants(appId: string): Promise<void> {
+    await this.db.prepare('DELETE FROM app_variant WHERE app_id = ?').bind(appId).run();
+  }
+
+  async findApkIcon(apkSha256: string): Promise<FileRef | null> {
+    const row = await this.db.prepare('SELECT * FROM apk_icon WHERE apk_sha256 = ?').bind(apkSha256).first<Row>();
+    return row ? fileRef(row.icon_key, row.icon_size, row.icon_sha256) : null;
+  }
+
+  async insertApkIcon(release: StoredRelease, icon: FileRef): Promise<void> {
+    await this.db
+      .prepare(
+        `INSERT OR IGNORE INTO apk_icon (apk_sha256, app_id, version_code, variant, icon_key, icon_size, icon_sha256, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(release.sha256, release.appId, release.versionCode, release.variant, icon.key, icon.size, icon.sha256, Date.now())
+      .run();
+  }
+
+  async isApkIconKey(key: string): Promise<boolean> {
+    return (await this.db.prepare('SELECT 1 FROM apk_icon WHERE icon_key = ?').bind(key).first<Row>()) !== null;
+  }
+
+  async removeApkIcons(appId: string): Promise<string[]> {
+    const { results } = await this.db.prepare('SELECT icon_key FROM apk_icon WHERE app_id = ?').bind(appId).all<Row>();
+    await this.db.prepare('DELETE FROM apk_icon WHERE app_id = ?').bind(appId).run();
+    return results.map((row) => row.icon_key);
   }
 
   async removeRelease(releaseId: string): Promise<void> {

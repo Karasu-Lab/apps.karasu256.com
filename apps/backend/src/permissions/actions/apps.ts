@@ -2,7 +2,7 @@ import { type AppMetadata, NoDataError, PackageRegisteredError, SigningNotRegist
 import { isLive } from 'access';
 import type { Actor, AppContext } from '../../routes/types';
 import type { IPermissionAction } from '../types';
-import { detail, ownedApp, replaceIcon, summarize } from './shared';
+import { detail, ownedApp, replaceIcon, summarize, syncApkIcon } from './shared';
 
 export class ListAppsAction implements IPermissionAction<unknown, unknown> {
   async execute({ userId }: Actor, { services }: AppContext<unknown>) {
@@ -30,8 +30,16 @@ export class UpdateAppAction implements IPermissionAction<AppMetadata, unknown> 
   async execute({ userId }: Actor, { params, data, services }: AppContext<AppMetadata>) {
     const app = await ownedApp(services, userId, params.id);
     await services.apps.setMetadata(app.id, data);
+    if (data.iconVariant !== app.metadata.iconVariant) await syncApkIcon(services, userId, app.id);
     if (app.state.isPublished) await services.fdroid.rebuild();
     return detail(services, userId, params.id);
+  }
+}
+
+export class ListVariantsAction implements IPermissionAction<unknown, string[]> {
+  async execute({ userId }: Actor, { params, services }: AppContext<unknown>) {
+    const app = await ownedApp(services, userId, params.id);
+    return services.apps.variants(app.id);
   }
 }
 
@@ -45,7 +53,9 @@ export class DeleteAppAction implements IPermissionAction<unknown, unknown> {
     await apps.setPendingIcon(app.id, null);
     const statuses = await apps.refreshStatuses(app.id, false);
     await fdroid.rebuild();
+    await apps.removeVariants(app.id);
     await storage.remove([
+      ...(await apps.removeApkIcons(app.id)),
       app.icon?.key ?? null,
       app.pendingIcon?.key ?? null,
       ...releases.flatMap((release) => [release.apkKey, release.icon?.key ?? null]),
@@ -61,6 +71,7 @@ export class PublishAppAction implements IPermissionAction<unknown, unknown> {
     if (releases.length === 0) throw new NoDataError();
     const icon = releases.find((release) => release.publishedAt === null && release.icon)?.icon;
     if (icon) await replaceIcon(services, app, icon);
+    await syncApkIcon(services, userId, app.id);
     await services.apps.publishDrafts(app.id);
     const statuses = await services.apps.refreshStatuses(app.id, true);
     await services.fdroid.rebuild();
