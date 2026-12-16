@@ -42,6 +42,7 @@
     "themeColor": "Theme color",
     "noThemeColor": "None",
     "icon": "Icon (PNG)",
+    "apk": "APK {{versionName}} ({{versionCode}})",
     "visibility": "Public",
     "files": "Uploaded files",
     "releases": "Releases",
@@ -51,7 +52,6 @@
     "permissions": "Permissions",
     "nativecode": "Native code",
     "signer": "Signature",
-    "declared": "These values were declared by the uploader and are not read from the APK on the server.",
     "locale": { "en-US": "English", "ja": "Japanese" }
   },
   "status": { "PUBLISHED": "Published", "DRAFT": "Draft", "NODATA": "No data", "DELETED": "Deleted", "PRIVATE": "Private" },

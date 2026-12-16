@@ -41,7 +41,6 @@ export function AppPreview({ id }: { id: string }) {
         </CardHeader>
         <CardContent className="whitespace-pre-wrap">{app ? text?.description : <Skeleton className="h-16 w-full" />}</CardContent>
       </Card>
-      <p className="text-sm text-muted-foreground">{t('app.declared')}</p>
       {!releases && <Skeleton className="h-48 w-full" />}
       {app &&
         releases?.map((release) => (

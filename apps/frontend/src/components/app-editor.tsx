@@ -120,7 +120,10 @@ export function AppEditor({ id }: { id: string }) {
                   icon={file.type === 'apk' ? <BsAndroid2 className="size-14 text-muted-foreground" /> : <AppIcon app={app} />}
                   label={
                     file.type === 'apk'
-                      ? `APK ${app?.releases.find((release) => release.id === file.id)?.versionName} (${file.versionCode})`
+                      ? t('app.apk', {
+                          versionName: app?.releases.find((release) => release.id === file.id)?.versionName,
+                          versionCode: file.versionCode,
+                        })
                       : t('app.icon')
                   }
                   size={file.size}
