@@ -42,6 +42,7 @@
     "themeColor": "テーマカラー",
     "noThemeColor": "指定なし",
     "icon": "アイコン (PNG)",
+    "iconVariant": "アイコンのビルドバリアント",
     "apk": "APK {{versionName}} ({{versionCode}})",
     "visibility": "公開する",
     "files": "アップロード済みファイル",

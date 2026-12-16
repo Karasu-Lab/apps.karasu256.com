@@ -1,3 +1,4 @@
+import webpDecoder from '@jsquash/webp/codec/dec/webp_dec.wasm';
 import { createApp } from './app';
 import { parseEnv } from './config/env';
 import { migrate } from './lib/migrate';
@@ -14,7 +15,7 @@ async function dependencies(env: Bindings) {
     throw error;
   });
   await migration;
-  return { config: parseEnv(env), db: env.DB, bucket: env.BUCKET };
+  return { config: parseEnv(env), db: env.DB, bucket: env.BUCKET, webpDecoder };
 }
 
 export default {

@@ -14,6 +14,10 @@ inputs:
   icon:
     description: Path to a PNG icon
     required: false
+  variant:
+    description: Build variant of the APK
+    required: false
+    default: release
 
 runs:
   using: composite
@@ -25,3 +29,4 @@ runs:
         DEPLOY_TOKEN: ${{ inputs.token }}
         DEPLOY_APK: ${{ inputs.apk }}
         DEPLOY_ICON: ${{ inputs.icon }}
+        DEPLOY_VARIANT: ${{ inputs.variant }}

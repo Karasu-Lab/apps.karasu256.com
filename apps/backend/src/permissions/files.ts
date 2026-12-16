@@ -1,6 +1,13 @@
 import { Resource } from 'access';
-import { CompleteIconAction, DeleteFileAction, ListFilesAction, PrepareIconAction, ReadFileAction } from './actions/files';
+import type { ApkIconQuery } from 'contract';
+import { CompleteIconAction, DeleteFileAction, ListFilesAction, PrepareIconAction, ReadApkIconAction, ReadFileAction } from './actions/files';
 import { SessionPermission } from './types';
+
+export class ReadApkIconPermission extends SessionPermission<ApkIconQuery, Response> {
+  readonly id = 'icon.read';
+  readonly resource = Resource.Apps;
+  readonly action = new ReadApkIconAction();
+}
 
 export class ListFilesPermission extends SessionPermission<unknown, unknown> {
   readonly id = 'file.list';

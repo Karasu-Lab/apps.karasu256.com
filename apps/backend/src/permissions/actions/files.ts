@@ -1,10 +1,10 @@
-import { type AppFile, NoDataError, NoPendingIconError, NotFoundError, UploadMismatchError } from 'contract';
+import { type ApkIconQuery, type AppFile, NoDataError, NoPendingIconError, NotFoundError, UploadMismatchError } from 'contract';
 import { isLive } from 'access';
 import type { App } from '../../repositories/apps';
 import type { Actor, AppContext } from '../../routes/types';
 import type { Services } from '../../utils/create-services';
 import type { IPermissionAction } from '../types';
-import { detail, ownedApp, replaceIcon } from './shared';
+import { apkIcon, detail, ownedApp, replaceIcon, syncApkIcon } from './shared';
 
 async function fileKey({ apps }: Services, app: App, fileId: string) {
   if (fileId === 'icon') {
@@ -46,14 +46,30 @@ export class DeleteFileAction implements IPermissionAction<unknown, unknown> {
     const published = app.state.isPublished;
     if (release) {
       await apps.markDeleted(release.id);
+      await syncApkIcon(services, userId, app.id);
     } else {
       await apps.setIcon(app.id, null);
       await apps.clearReleaseIcons(app.id, key);
     }
     const statuses = await apps.refreshStatuses(app.id, published);
     if (published) await fdroid.rebuild();
-    await storage.remove([key]);
+    if (!(await apps.isApkIconKey(key))) await storage.remove([key]);
     return { statuses };
+  }
+}
+
+export class ReadApkIconAction implements IPermissionAction<ApkIconQuery, Response> {
+  async execute({ userId }: Actor, { params, data, services }: AppContext<ApkIconQuery>) {
+    const app = await ownedApp(services, userId, params.id);
+    const release = (await services.apps.releases(app.id)).find(
+      (candidate) => isLive(candidate) && candidate.variant === data.variant && (data.version === undefined || candidate.versionCode === data.version)
+    );
+    if (!release) throw new NotFoundError();
+    const icon = await apkIcon(services, release);
+    if (!icon) throw new NotFoundError();
+    return new Response(await services.storage.read(icon.key), {
+      headers: { 'content-type': 'image/png', 'cache-control': 'private, no-cache' },
+    });
   }
 }
 

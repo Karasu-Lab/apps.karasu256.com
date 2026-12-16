@@ -32,9 +32,9 @@ export async function loadApp(id: string) {
 }
 
 export async function loadEditor(id: string): Promise<Reply> {
-  const [app, files] = await Promise.all([callApi(appPath(id)), callApi(appPath(id, '/files'))]);
-  const failed = [app, files].find((reply) => reply.status !== 200);
-  return failed ?? { status: app.status, body: { app: app.body, files: files.body } };
+  const [app, files, variants] = await Promise.all([callApi(appPath(id)), callApi(appPath(id, '/files')), callApi(appPath(id, '/variants'))]);
+  const failed = [app, files, variants].find((reply) => reply.status !== 200);
+  return failed ?? { status: app.status, body: { app: app.body, files: files.body, variants: variants.body } };
 }
 
 export async function loadPublicApps() {

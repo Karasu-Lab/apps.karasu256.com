@@ -7,6 +7,7 @@ import { BsAndroid2 } from 'react-icons/bs';
 import { AppFileItem } from '@/components/app-file-item';
 import { AppIcon } from '@/components/app-icon';
 import { DraftTabs } from '@/components/draft-tabs';
+import { IconVariantField } from '@/components/icon-variant-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ColorPicker } from '@/components/ui/color-picker';
@@ -77,6 +78,7 @@ export function AppEditor({ id }: { id: string }) {
                     <Input id={field} name={field} type={field === 'license' ? 'text' : 'url'} disabled={busy} defaultValue={app?.metadata[field]} />
                   </Field>
                 ))}
+                {!!data?.variants.length && <IconVariantField variants={data.variants} defaultValue={app?.metadata.iconVariant} disabled={busy} />}
                 <Field>
                   <FieldLabel htmlFor="themeColor">{t('app.themeColor')}</FieldLabel>
                   <ColorPicker

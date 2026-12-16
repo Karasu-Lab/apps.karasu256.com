@@ -47,7 +47,7 @@ async function describeFile(path) {
   return { size: statSync(path).size, sha256: hash.digest('hex') };
 }
 
-export async function deploy({ apiUrl, token, apk, icon, run = runTool, request = fetch }) {
+export async function deploy({ apiUrl, token, apk, icon, variant, run = runTool, request = fetch }) {
   if (apk.toLowerCase().endsWith('.aab')) throw new Error('Android App Bundles are not supported. Provide a signed APK.');
 
   const call = async (path, body) => {
@@ -68,6 +68,7 @@ export async function deploy({ apiUrl, token, apk, icon, run = runTool, request 
   const manifest = parseBadging(run('aapt2', ['dump', 'badging', apk]));
   const deployment = await call('/api/deploy', {
     ...manifest,
+    variant,
     signer: parseSigner(run('apksigner', ['verify', '--print-certs', apk])),
     apk: { fileName: apk.split(/[\\/]/).at(-1), ...(await describeFile(apk)) },
     icon: icon ? await describeFile(icon) : undefined,
@@ -79,7 +80,13 @@ export async function deploy({ apiUrl, token, apk, icon, run = runTool, request 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { DEPLOY_API_URL, DEPLOY_TOKEN, DEPLOY_APK, DEPLOY_ICON } = process.env;
-  const result = await deploy({ apiUrl: DEPLOY_API_URL, token: DEPLOY_TOKEN, apk: DEPLOY_APK, icon: DEPLOY_ICON || undefined });
+  const { DEPLOY_API_URL, DEPLOY_TOKEN, DEPLOY_APK, DEPLOY_ICON, DEPLOY_VARIANT } = process.env;
+  const result = await deploy({
+    apiUrl: DEPLOY_API_URL,
+    token: DEPLOY_TOKEN,
+    apk: DEPLOY_APK,
+    icon: DEPLOY_ICON || undefined,
+    variant: DEPLOY_VARIANT || undefined,
+  });
   console.log(`Deployed ${result.appId} as ${result.statuses.join(', ')}`);
 }

@@ -29,6 +29,7 @@ export function useEditorActions(id: string) {
       webSite: value('webSite'),
       sourceCode: value('sourceCode'),
       themeColor: value('themeColor'),
+      iconVariant: value('iconVariant'),
     };
     if (await mutate(async () => readReply(await updateMetadata(id, metadata), z.unknown()))) toast.success(t('saved'));
   }
