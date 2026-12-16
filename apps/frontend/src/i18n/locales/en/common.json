@@ -54,7 +54,6 @@
     "signer": "Signature",
     "locale": { "en-US": "English", "ja": "Japanese" }
   },
-  "status": { "PUBLISHED": "Published", "DRAFT": "Draft", "NODATA": "No data", "DELETED": "Deleted", "PRIVATE": "Private" },
   "published": { "empty": "No apps yet.", "repository": "Add this repository", "fingerprint": "Fingerprint" },
   "drafts": { "empty": "No drafts." },
   "delete": { "title": "Delete this item?", "description": "Uploaded files are removed and cannot be restored." },

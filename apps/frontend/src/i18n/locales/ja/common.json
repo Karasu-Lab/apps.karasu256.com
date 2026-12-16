@@ -54,7 +54,6 @@
     "signer": "署名",
     "locale": { "en-US": "英語", "ja": "日本語" }
   },
-  "status": { "PUBLISHED": "公開中", "DRAFT": "ドラフト", "NODATA": "データなし", "DELETED": "削除済み", "PRIVATE": "非公開" },
   "published": { "empty": "アプリはまだありません。", "repository": "このレポジトリを追加", "fingerprint": "フィンガープリント" },
   "drafts": { "empty": "ドラフトはありません。" },
   "delete": { "title": "削除しますか?", "description": "アップロード済みのファイルは削除され、元に戻せません。" },
